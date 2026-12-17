@@ -16,10 +16,6 @@ jobs:
     container:
       image: registry.videolan.org/vlc-debian-android:20260610055743
       options: --user 0:0
-    strategy:
-      fail-fast: false
-      matrix:
-        build_type: [Debug, Release]
 
     steps:
       - name: Checkout vlc-android
@@ -37,19 +33,16 @@ jobs:
 
           git clone --depth 1 -b feat/frostsoulx-atmos https://github.com/sakuraDev31/vlc-refined-.git libvlcjni/vlc
 
-      - name: Build VLC Android arm64-v8a (${{ matrix.build_type }})
+      - name: Build VLC Android arm64-v8a (Debug + Release)
         run: |
-          EXTRA_ARGS=""
-          if [ "${{ matrix.build_type }}" = "Release" ]; then
-            EXTRA_ARGS="--release"
-          fi
-          ./buildsystem/compile.sh -a arm64 -vlc4 -b -t $EXTRA_ARGS
+          ./buildsystem/compile.sh -a arm64 -vlc4 -b -t
+          ./gradlew -PforceVlc4=true assembleRelease
 
-      - name: Upload arm64-v8a APK (${{ matrix.build_type }})
+      - name: Upload arm64-v8a APKs (Debug + Release)
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: vlc-android-arm64-v8a-${{ matrix.build_type }}
+          name: vlc-android-arm64-v8a-debug-release
           path: application/app/build/outputs/apk/**/*.apk
           if-no-files-found: warn
           retention-days: 14
