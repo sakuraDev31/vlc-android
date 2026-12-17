@@ -25,11 +25,17 @@ jobs:
       - name: Checkout vlc-android
         uses: actions/checkout@v4
 
-      - name: Checkout vlc-refined- (feat/frostsoulx-atmos)
+      - name: Prepare libvlcjni and vlc-refined- (feat/frostsoulx-atmos)
         run: |
           git config --global --add safe.directory '*'
-          rm -rf vlc
-          git clone --depth 1 -b feat/frostsoulx-atmos https://github.com/sakuraDev31/vlc-refined-.git vlc
+          git config --global user.name "Sakura"
+          git config --global user.email "sakuraDev31@users.noreply.github.com"
+
+          rm -rf libvlcjni vlc
+          git clone --single-branch --branch master https://code.videolan.org/videolan/libvlcjni.git libvlcjni
+          git -C libvlcjni checkout a8d53a9151d7e4a9a5dfd0a5eb1cd92669afdc21
+
+          git clone --depth 1 -b feat/frostsoulx-atmos https://github.com/sakuraDev31/vlc-refined-.git libvlcjni/vlc
 
       - name: Build VLC Android arm64-v8a (${{ matrix.build_type }})
         run: |
