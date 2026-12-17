@@ -546,6 +546,17 @@
         <item>album</item>
     </string-array>
 
+    <string-array name="frostsoulx_order_entries">
+        <item>@string/frostsoulx_order_1</item>
+        <item>@string/frostsoulx_order_2</item>
+        <item>@string/frostsoulx_order_3</item>
+    </string-array>
+    <string-array name="frostsoulx_order_values" translatable="false">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+
     <string-array name="aouts_complete">
         <item>@string/aout_aaudio</item>
         <item>@string/aout_audiotrack</item>

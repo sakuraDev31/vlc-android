@@ -101,6 +101,35 @@
             android:title="@string/replaygain_peak_protection"
             android:dependency="audio-replay-gain-enable"/>
     </PreferenceCategory>
+    <PreferenceCategory android:title="@string/frostsoulx_atmos_category">
+        <CheckBoxPreference
+            app:singleLineTitle="false"
+            android:defaultValue="false"
+            android:key="frostsoulx-atmos-enable"
+            android:summary="@string/frostsoulx_atmos_enable_summary"
+            android:title="@string/frostsoulx_atmos_enable"/>
+        <ListPreference
+            android:defaultValue="2"
+            android:entries="@array/frostsoulx_order_entries"
+            android:entryValues="@array/frostsoulx_order_values"
+            android:key="frostsoulx-order"
+            android:summary="@string/frostsoulx_order_summary"
+            android:title="@string/frostsoulx_order"
+            android:dependency="frostsoulx-atmos-enable"/>
+        <EditTextPreference
+            android:defaultValue="0.707"
+            android:key="frostsoulx-lfe-gain"
+            android:summary="@string/frostsoulx_lfe_gain_summary"
+            android:title="@string/frostsoulx_lfe_gain"
+            android:dependency="frostsoulx-atmos-enable"/>
+        <CheckBoxPreference
+            app:singleLineTitle="false"
+            android:defaultValue="true"
+            android:key="frostsoulx-headtrack"
+            android:summary="@string/frostsoulx_headtrack_summary"
+            android:title="@string/frostsoulx_headtrack"
+            android:dependency="frostsoulx-atmos-enable"/>
+    </PreferenceCategory>
     <PreferenceCategory android:title="@string/advanced_prefs_category">
         <CheckBoxPreference
                 app:singleLineTitle="false"

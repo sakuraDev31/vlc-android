@@ -39,6 +39,10 @@ import org.videolan.tools.KEY_AUDIO_REPLAY_GAIN_ENABLE
 import org.videolan.tools.KEY_AUDIO_REPLAY_GAIN_MODE
 import org.videolan.tools.KEY_AUDIO_REPLAY_GAIN_PEAK_PROTECTION
 import org.videolan.tools.KEY_AUDIO_REPLAY_GAIN_PREAMP
+import org.videolan.tools.KEY_FROSTSOULX_ATMOS_ENABLE
+import org.videolan.tools.KEY_FROSTSOULX_ATMOS_HEADTRACK
+import org.videolan.tools.KEY_FROSTSOULX_ATMOS_LFE_GAIN
+import org.videolan.tools.KEY_FROSTSOULX_ATMOS_ORDER
 import org.videolan.tools.KEY_CASTING_AUDIO_ONLY
 import org.videolan.tools.KEY_CASTING_PASSTHROUGH
 import org.videolan.tools.KEY_CASTING_QUALITY
@@ -234,6 +238,15 @@ object VLCOptions {
                     options.add("--audio-replay-gain-peak-protection")
                 else
                     options.add("--no-audio-replay-gain-peak-protection")
+            }
+            if (pref.getBoolean(KEY_FROSTSOULX_ATMOS_ENABLE, false)) {
+                options.add("--audio-filter=frostsoulx_atmos")
+                options.add("--frostsoulx-order=${pref.getString(KEY_FROSTSOULX_ATMOS_ORDER, "2")}")
+                options.add("--frostsoulx-lfe-gain=${pref.getString(KEY_FROSTSOULX_ATMOS_LFE_GAIN, "0.707")}")
+                if (pref.getBoolean(KEY_FROSTSOULX_ATMOS_HEADTRACK, true))
+                    options.add("--frostsoulx-headtrack")
+                else
+                    options.add("--no-frostsoulx-headtrack")
             }
             val soundFontFile = getSoundFontFile(context)
             if (soundFontFile.exists()) {

@@ -415,6 +415,10 @@ const val KEY_AUDIO_REPLAY_GAIN_PEAK_PROTECTION = "audio-replay-gain-peak-protec
 const val KEY_AUDIO_REPLAY_GAIN_MODE = "audio-replay-gain-mode"
 const val KEY_AUDIO_REPLAY_GAIN_DEFAULT = "audio-replay-gain-default"
 const val KEY_AUDIO_REPLAY_GAIN_PREAMP = "audio-replay-gain-preamp"
+const val KEY_FROSTSOULX_ATMOS_ENABLE = "frostsoulx-atmos-enable"
+const val KEY_FROSTSOULX_ATMOS_ORDER = "frostsoulx-order"
+const val KEY_FROSTSOULX_ATMOS_LFE_GAIN = "frostsoulx-lfe-gain"
+const val KEY_FROSTSOULX_ATMOS_HEADTRACK = "frostsoulx-headtrack"
 const val KEY_PREFERRED_RESOLUTION = "preferred_resolution"
 
 //Auto

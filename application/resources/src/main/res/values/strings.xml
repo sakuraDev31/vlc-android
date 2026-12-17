@@ -525,6 +525,18 @@
     <string name="replaygain_peak_protection_summary">Protect against audio clipping</string>
     <string name="replaygain_track">Track</string>
     <string name="replaygain_album">Album</string>
+    <string name="frostsoulx_atmos_category">FrostSoulX 3D Audio</string>
+    <string name="frostsoulx_atmos_enable">Enable FrostSoulX Atmos</string>
+    <string name="frostsoulx_atmos_enable_summary">Object-based 7.1.4 HOA + HRTF spatial audio renderer</string>
+    <string name="frostsoulx_order">Spatial resolution order</string>
+    <string name="frostsoulx_order_summary">Higher order sharpens 3D localization at higher CPU cost</string>
+    <string name="frostsoulx_order_1">Order 1 (Low CPU · 4ch)</string>
+    <string name="frostsoulx_order_2">Order 2 (Balanced · 9ch)</string>
+    <string name="frostsoulx_order_3">Order 3 (High · 16ch)</string>
+    <string name="frostsoulx_lfe_gain">LFE sub-bass gain</string>
+    <string name="frostsoulx_lfe_gain_summary">Direct low-pass sub-bass mix level (0.0 to 2.0)</string>
+    <string name="frostsoulx_headtrack">Head tracking</string>
+    <string name="frostsoulx_headtrack_summary">Rotate sound field with player viewpoint updates</string>
     <string name="aout">Audio output</string>
     <string name="aout_summary">Change the method that VLC uses to output audio</string>
     <string name="aout_aaudio" translatable="false">AAudio</string>

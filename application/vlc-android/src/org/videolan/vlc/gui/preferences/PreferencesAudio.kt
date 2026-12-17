@@ -45,6 +45,10 @@ import org.videolan.tools.KEY_AUDIO_REPLAY_GAIN_MODE
 import org.videolan.tools.KEY_AUDIO_REPLAY_GAIN_PEAK_PROTECTION
 import org.videolan.tools.KEY_AUDIO_REPLAY_GAIN_PREAMP
 import org.videolan.tools.KEY_ENABLE_HEADSET_DETECTION
+import org.videolan.tools.KEY_FROSTSOULX_ATMOS_ENABLE
+import org.videolan.tools.KEY_FROSTSOULX_ATMOS_HEADTRACK
+import org.videolan.tools.KEY_FROSTSOULX_ATMOS_LFE_GAIN
+import org.videolan.tools.KEY_FROSTSOULX_ATMOS_ORDER
 import org.videolan.tools.LocaleUtils
 import org.videolan.tools.LocaleUtils.getLocales
 import org.videolan.tools.Settings
@@ -77,7 +81,7 @@ class PreferencesAudio : BasePreferenceFragment(), SharedPreferences.OnSharedPre
         super.onCreate(savedInstanceState)
 
         updatePassThroughSummary()
-        for (key in arrayOf(KEY_AUDIO_REPLAY_GAIN_DEFAULT, KEY_AUDIO_REPLAY_GAIN_PREAMP)) {
+        for (key in arrayOf(KEY_AUDIO_REPLAY_GAIN_DEFAULT, KEY_AUDIO_REPLAY_GAIN_PREAMP, KEY_FROSTSOULX_ATMOS_LFE_GAIN)) {
             findPreference<EditTextPreference>(key)?.setOnBindEditTextListener {
                 it.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
                 it.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(6))
@@ -148,9 +152,14 @@ class PreferencesAudio : BasePreferenceFragment(), SharedPreferences.OnSharedPre
         when (key) {
             KEY_AUDIO_DIGITAL_OUTPUT -> updatePassThroughSummary()
             KEY_AUDIO_PREFERRED_LANGUAGE -> updatePreferredAudioTrack()
-            KEY_AUDIO_REPLAY_GAIN_ENABLE, KEY_AUDIO_REPLAY_GAIN_MODE, KEY_AUDIO_REPLAY_GAIN_PEAK_PROTECTION -> lifecycleScope.launch { restartLibVLC() }
-            KEY_AUDIO_REPLAY_GAIN_DEFAULT, KEY_AUDIO_REPLAY_GAIN_PREAMP -> {
-                val defValue = if (key == KEY_AUDIO_REPLAY_GAIN_DEFAULT) "-7.0" else "0.0"
+            KEY_AUDIO_REPLAY_GAIN_ENABLE, KEY_AUDIO_REPLAY_GAIN_MODE, KEY_AUDIO_REPLAY_GAIN_PEAK_PROTECTION,
+            KEY_FROSTSOULX_ATMOS_ENABLE, KEY_FROSTSOULX_ATMOS_ORDER, KEY_FROSTSOULX_ATMOS_HEADTRACK -> lifecycleScope.launch { restartLibVLC() }
+            KEY_AUDIO_REPLAY_GAIN_DEFAULT, KEY_AUDIO_REPLAY_GAIN_PREAMP, KEY_FROSTSOULX_ATMOS_LFE_GAIN -> {
+                val defValue = when (key) {
+                    KEY_AUDIO_REPLAY_GAIN_DEFAULT -> "-7.0"
+                    KEY_FROSTSOULX_ATMOS_LFE_GAIN -> "0.707"
+                    else -> "0.0"
+                }
                 val newValue = sharedPreferences.getString(key, defValue)
                 var fmtValue = defValue
                 try {
