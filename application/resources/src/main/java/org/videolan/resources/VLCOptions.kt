@@ -32,6 +32,7 @@ import org.videolan.libvlc.interfaces.IMedia
 import org.videolan.libvlc.util.AndroidUtil
 import org.videolan.libvlc.util.VLCUtil
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
+import org.videolan.tools.AppDiagnostics
 import org.videolan.tools.KEY_AOUT
 import org.videolan.tools.KEY_AUDIO_DIGITAL_OUTPUT
 import org.videolan.tools.KEY_AUDIO_REPLAY_GAIN_DEFAULT
@@ -248,6 +249,7 @@ object VLCOptions {
                     options.add("--frostsoulx-headtrack")
                 else
                     options.add("--no-frostsoulx-headtrack")
+                AppDiagnostics.logEvent("AUDIO", "FrostSoulX Atmos enabled", "order=$order lfeGain=$lfeGain headtrack=${pref.getBoolean(KEY_FROSTSOULX_ATMOS_HEADTRACK, true)}")
             }
             val soundFontFile = getSoundFontFile(context)
             if (soundFontFile.exists()) {

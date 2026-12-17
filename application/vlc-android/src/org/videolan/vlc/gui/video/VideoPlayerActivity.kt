@@ -139,6 +139,7 @@ import org.videolan.resources.TV_AUDIOPLAYER_ACTIVITY
 import org.videolan.resources.buildPkgString
 import org.videolan.resources.util.parcelable
 import org.videolan.resources.util.parcelableList
+import org.videolan.tools.AppDiagnostics
 import org.videolan.tools.BRIGHTNESS_VALUE
 import org.videolan.tools.DISPLAY_UNDER_NOTCH
 import org.videolan.tools.ENABLE_BRIGHTNESS_GESTURE
@@ -2088,9 +2089,11 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
     fun doPlayPause() {
         if (service?.isPausable != true) return
         if (service?.isPlaying == true) {
+            AppDiagnostics.logEvent("PLAYER", "User paused video")
             overlayDelegate.showOverlayTimeout(OVERLAY_INFINITE)
             pause()
         } else {
+            AppDiagnostics.logEvent("PLAYER", "User resumed video")
             if (Settings.videoHudDelay != -1) handler.sendEmptyMessageDelayed(FADE_OUT, 800L)
             play()
         }

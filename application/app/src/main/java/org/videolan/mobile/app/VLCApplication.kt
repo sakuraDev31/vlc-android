@@ -27,6 +27,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.multidex.MultiDexApplication
 import dagger.hilt.android.HiltAndroidApp
 import org.videolan.libvlc.Dialog
+import org.videolan.tools.AppDiagnostics
 import org.videolan.tools.BitmapCache
 import org.videolan.vlc.ArtworkProvider
 import org.videolan.vlc.util.DialogDelegate
@@ -42,6 +43,7 @@ class VLCApplication : MultiDexApplication(), Dialog.Callbacks by DialogDelegate
 
     @TargetApi(Build.VERSION_CODES.O)
     override fun onCreate() {
+        AppDiagnostics.install(this)
         setupApplication()
         super.onCreate()
     }
@@ -57,6 +59,7 @@ class VLCApplication : MultiDexApplication(), Dialog.Callbacks by DialogDelegate
     override fun onLowMemory() {
         super.onLowMemory()
         Log.w(TAG, "System is running low on memory")
+        AppDiagnostics.logEvent("MEMORY", "onLowMemory()", level = AppDiagnostics.Level.WARN)
         BitmapCache.clear()
         ArtworkProvider.clear()
     }
@@ -64,6 +67,7 @@ class VLCApplication : MultiDexApplication(), Dialog.Callbacks by DialogDelegate
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         Log.w(TAG, "onTrimMemory, level: $level")
+        AppDiagnostics.recordTrimMemory(level)
         BitmapCache.clear()
         ArtworkProvider.clear()
     }

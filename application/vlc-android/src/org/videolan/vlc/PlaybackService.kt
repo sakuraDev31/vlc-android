@@ -139,6 +139,7 @@ import org.videolan.resources.util.getFromMl
 import org.videolan.resources.util.launchForeground
 import org.videolan.resources.util.registerReceiverCompat
 import org.videolan.resources.util.startForegroundCompat
+import org.videolan.tools.AppDiagnostics
 import org.videolan.tools.AUDIO_RESUME_PLAYBACK
 import org.videolan.tools.DrawableCache
 import org.videolan.tools.ENABLE_ANDROID_AUTO_SEEK_BUTTONS
@@ -334,6 +335,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         when (event.type) {
             MediaPlayer.Event.Playing -> {
                 if (BuildConfig.DEBUG) Log.i(TAG, "MediaPlayer.Event.Playing")
+                AppDiagnostics.logEvent("PLAYER", "Playing: ${currentMediaWrapper?.title ?: "media"}")
                 executeUpdate(true)
                 lastTime = getTime()
                 audioFocusHelper.changeAudioFocus(true)
@@ -348,11 +350,15 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
             }
             MediaPlayer.Event.Paused -> {
                 if (BuildConfig.DEBUG) Log.i(TAG, "MediaPlayer.Event.Paused")
+                AppDiagnostics.logEvent("PLAYER", "Paused: ${currentMediaWrapper?.title ?: "media"}")
                 executeUpdate(true)
                 showNotification()
                 if (wakeLock.isHeld) wakeLock.release()
             }
-            MediaPlayer.Event.EncounteredError -> executeUpdate()
+            MediaPlayer.Event.EncounteredError -> {
+                AppDiagnostics.logEvent("PLAYER", "Playback EncounteredError", currentMediaWrapper?.uri?.toString().orEmpty(), AppDiagnostics.Level.ERROR, force = true)
+                executeUpdate()
+            }
             MediaPlayer.Event.LengthChanged -> {
                 lastChaptersCount = getChapters(-1)?.size ?: 0
                 if (lastLength == 0L) {
@@ -377,6 +383,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
             }
             MediaPlayer.Event.MediaChanged -> if (BuildConfig.DEBUG) Log.d(TAG, "onEvent: MediaChanged")
             MediaPlayer.Event.EndReached -> {
+                AppDiagnostics.logEvent("PLAYER", "EndReached: ${currentMediaWrapper?.title ?: "media"}")
                 mediaEndReached = true
                 playQueueFinished = !playlistManager.hasNext() || playlistManager.stopAfter == currentMediaPosition
             }

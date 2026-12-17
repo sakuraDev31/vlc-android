@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer glass card frame -->
+    <path
+        android:fillColor="#1B1E29"
+        android:strokeColor="#FF8800"
+        android:strokeWidth="2.5"
+        android:pathData="M34,27h40a9,9 0,0 1,9 9v36a9,9 0,0 1,-9 9h-40a9,9 0,0 1,-9 -9v-36a9,9 0,0 1,9 -9z" />
+    <!-- Top terminal dots -->
+    <path
+        android:fillColor="#FF8800"
+        android:pathData="M35,36a2.5,2.5 0,1 0,0.01 0z" />
+    <path
+        android:fillColor="#8C93A4"
+        android:pathData="M43,36a2.5,2.5 0,1 0,0.01 0z" />
+    <path
+        android:fillColor="#8C93A4"
+        android:pathData="M51,36a2.5,2.5 0,1 0,0.01 0z" />
+    <!-- Divider line -->
+    <path
+        android:strokeColor="#33FFFFFF"
+        android:strokeWidth="1.4"
+        android:pathData="M30,42L78,42" />
+    <!-- ECG / Pulse diagnostics waveform -->
+    <path
+        android:strokeColor="#FF8800"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M32,58 L41,58 L46,47 L52,70 L58,51 L63,58 L76,58" />
+    <!-- Mini log bar lines -->
+    <path
+        android:strokeColor="#DDE3EF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M34,73 L54,73" />
+    <path
+        android:strokeColor="#6E768A"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M59,73 L74,73" />
+</vector>

@@ -1199,6 +1199,20 @@
         <activity android:name=".gui.DebugLogActivity"
                 android:theme="@style/Theme.VLC"
                 android:launchMode="singleTop" />
+        <activity
+                android:name=".gui.DiagnosticsActivity"
+                android:label="@string/diagnostics_app_name"
+                android:icon="@mipmap/ic_launcher_diagnostics"
+                android:roundIcon="@mipmap/ic_launcher_diagnostics"
+                android:taskAffinity="${applicationId}.diagnostics"
+                android:launchMode="singleTask"
+                android:exported="true"
+                android:theme="@style/Theme.VLC.Black">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
         <service android:name=".DebugLogService"
                 android:process=":logger"
                 android:foregroundServiceType="specialUse">

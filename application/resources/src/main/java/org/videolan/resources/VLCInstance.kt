@@ -34,6 +34,7 @@ import org.videolan.libvlc.util.VLCUtil
 import org.videolan.medialibrary.interfaces.Medialibrary
 import org.videolan.resources.VLCInstance.init
 import org.videolan.resources.util.VLCCrashHandler
+import org.videolan.tools.AppDiagnostics
 import org.videolan.tools.SingletonHolder
 
 object VLCInstance : SingletonHolder<ILibVLC, Context>({ init(it.applicationContext) }) {
@@ -47,14 +48,17 @@ object VLCInstance : SingletonHolder<ILibVLC, Context>({ init(it.applicationCont
     @Throws(IllegalStateException::class)
     fun init(ctx: Context) : ILibVLC {
         Thread.setDefaultUncaughtExceptionHandler(VLCCrashHandler())
+        AppDiagnostics.ensureGlobalCrashHandler()
 
         if (!VLCUtil.hasCompatibleCPU(ctx)) {
             Log.e(TAG, VLCUtil.getErrorMsg())
+            AppDiagnostics.logEvent("APP", "LibVLC incompatible CPU", VLCUtil.getErrorMsg(), AppDiagnostics.Level.ERROR, force = true)
             throw IllegalStateException("LibVLC initialisation failed: " + VLCUtil.getErrorMsg())
         }
 
         // TODO change LibVLC signature to accept a List instead of an ArrayList
         sLibVLC = libVLCFactory.getFromOptions(ctx, VLCOptions.libOptions)
+        AppDiagnostics.logEvent("AUDIO", "LibVLC initialized", "options=${VLCOptions.libOptions.size}")
         return sLibVLC
     }
 
@@ -71,6 +75,7 @@ object VLCInstance : SingletonHolder<ILibVLC, Context>({ init(it.applicationCont
             instance = newLibVLC
             Medialibrary.getInstance().setLibVLCInstance((newLibVLC as LibVLC).instance)
             oldLibVLC?.release()
+            AppDiagnostics.logEvent("AUDIO", "LibVLC restarted", "reloaded audio/video options")
         }
     }
 

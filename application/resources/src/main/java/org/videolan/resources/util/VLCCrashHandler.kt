@@ -26,6 +26,7 @@ import android.os.Environment
 import android.text.format.DateFormat
 import android.util.Log
 import org.videolan.resources.AppContextProvider
+import org.videolan.tools.AppDiagnostics
 import org.videolan.tools.CloseableUtils
 import org.videolan.tools.KEY_LAST_SESSION_CRASHED
 import org.videolan.tools.Logcat
@@ -79,6 +80,7 @@ class VLCCrashHandler : UncaughtExceptionHandler {
             val stacktrace = result.toString()
             printWriter.close()
             Log.e(TAG, stacktrace)
+            AppDiagnostics.recordCrash(Thread.currentThread(), ex, watermark)
             Settings.getInstance(AppContextProvider.appContext).putSingle(KEY_LAST_SESSION_CRASHED, true)
 
             // Save the log on SD card if available

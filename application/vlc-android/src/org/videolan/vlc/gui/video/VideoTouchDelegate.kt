@@ -78,6 +78,7 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
 
     var numberOfTaps = 0
     var lastTapTimeMs: Long = 0
+    private var lastTapZone: Int = -1
     var touchDownMs: Long = 0
     private var touchAction = TOUCH_NONE
         set(value) {
@@ -117,6 +118,27 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
     companion object {
         private const val TAG = "VLC/VideoTouchDelegate"
         private const val SEEK_TIMEOUT = 750L
+        private const val ZONE_LEFT = 0
+        private const val ZONE_CENTER = 1
+        private const val ZONE_RIGHT = 2
+    }
+
+    private fun resolveTapZone(x: Float): Int {
+        val width = player.window.decorView.width.takeIf { it > 0 }?.toFloat()
+            ?: screenConfig.metrics.widthPixels.toFloat()
+        if (width <= 0f) return ZONE_CENTER
+        val ratio = x / width
+        return when {
+            ratio < 0.35f -> ZONE_LEFT
+            ratio > 0.65f -> ZONE_RIGHT
+            else -> ZONE_CENTER
+        }
+    }
+
+    private fun resetTapTracking() {
+        numberOfTaps = 0
+        lastTapTimeMs = 0L
+        lastTapZone = -1
     }
 
     private val scaleGestureDetector by lazy(LazyThreadSafetyMode.NONE) {
@@ -176,6 +198,7 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
                 val now = System.currentTimeMillis()
                 when (event.action) {
                     MotionEvent.ACTION_DOWN -> {
+                        handler.removeCallbacksAndMessages(null)
                         touchDownMs = now
                         verticalTouchActive = false
                         // Audio
@@ -243,6 +266,7 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
                     MotionEvent.ACTION_UP -> {
                         // FastPlay
                         if (touchAction == TOUCH_FASTPLAY) {
+                            resetTapTracking()
                             player.overlayDelegate.hideOverlay(false)
                             player.service?.setRate(savedRate, false)
                             hideFastplay()
@@ -250,11 +274,15 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
                             return true
                         }
                         if ((touchControls and TOUCH_FLAG_SCREENSHOT == TOUCH_FLAG_SCREENSHOT) && touchAction == TOUCH_SCREENSHOT) {
+                            resetTapTracking()
                             player.takeScreenshot()
                             return true
                         }
                         val touchSlop = ViewConfiguration.get(player).scaledTouchSlop
-                        if (touchAction == TOUCH_IGNORE) touchAction = TOUCH_NONE
+                        if (touchAction == TOUCH_IGNORE) {
+                            resetTapTracking()
+                            touchAction = TOUCH_NONE
+                        }
 
                         // Mouse events for the core
                         player.sendMouseEvent(MotionEvent.ACTION_UP, xTouch, yTouch)
@@ -263,47 +291,57 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
 
                         // Seek
                         if (touchAction == TOUCH_TAP_SEEK) {
+                            resetTapTracking()
                             doSeekTouch(deltaY.roundToInt(), xgesturesize, true)
                             return true
                         }
                         // Vertical actions
                         if (touchAction == TOUCH_VOLUME || touchAction == TOUCH_BRIGHTNESS) {
+                            resetTapTracking()
                             doVerticalTouchAction(yChanged)
+                            return true
+                        }
+                        if (touchAction == TOUCH_MOVE) {
+                            resetTapTracking()
                             return true
                         }
 
                         handler.removeCallbacksAndMessages(null)
 
-                        if (now - touchDownMs > ViewConfiguration.getDoubleTapTimeout()) {
-                            //it was not a tap
-                            numberOfTaps = 0
-                            lastTapTimeMs = 0
+                        val isQuickTap = now - touchDownMs <= ViewConfiguration.getDoubleTapTimeout() &&
+                            (event.x - initTouchX).absoluteValue < touchSlop &&
+                            (event.y - initTouchY).absoluteValue < touchSlop
+
+                        if (!isQuickTap) {
+                            resetTapTracking()
+                            return false
                         }
 
-                        //verify that the touch coordinate distance did not exceed the touchslop to increment the count tap
-                        if ((event.x - initTouchX).absoluteValue < touchSlop && (event.y - initTouchY).absoluteValue < touchSlop) {
-                            if (numberOfTaps > 0 && now - lastTapTimeMs < ViewConfiguration.getDoubleTapTimeout()) {
-                                numberOfTaps += 1
-                            } else {
-                                numberOfTaps = 1
-                            }
+                        val tapZone = resolveTapZone(event.x)
+                        if (numberOfTaps > 0 && now - lastTapTimeMs < ViewConfiguration.getDoubleTapTimeout() && tapZone == lastTapZone) {
+                            numberOfTaps += 1
+                        } else {
+                            numberOfTaps = 1
                         }
 
                         lastTapTimeMs = now
+                        lastTapZone = tapZone
 
-                        //handle multi taps
+                        // Handle multi-taps strictly by vertical screen zone:
+                        // Left 35% = -10s seek, Center 30% = play/pause, Right 35% = +10s seek.
                         if (numberOfTaps > 1 && !player.isLocked) {
-                            val range = (if (screenConfig.orientation == Configuration.ORIENTATION_LANDSCAPE) screenConfig.xRange else screenConfig.yRange).toFloat()
-                            when {
-                                (touchControls and TOUCH_FLAG_DOUBLE_TAP_SEEK != 0) && event.x < range / 4f -> seekDelta(-org.videolan.tools.Settings.videoDoubleTapJumpDelay * 1000)
-                                (touchControls and TOUCH_FLAG_DOUBLE_TAP_SEEK != 0) && event.x > range * 0.75 -> seekDelta(org.videolan.tools.Settings.videoDoubleTapJumpDelay * 1000)
-                                else -> if (touchControls and TOUCH_FLAG_PLAY != 0) player.doPlayPause()
+                            when (tapZone) {
+                                ZONE_LEFT -> if (touchControls and TOUCH_FLAG_DOUBLE_TAP_SEEK != 0) seekDelta(-org.videolan.tools.Settings.videoDoubleTapJumpDelay * 1000)
+                                ZONE_RIGHT -> if (touchControls and TOUCH_FLAG_DOUBLE_TAP_SEEK != 0) seekDelta(org.videolan.tools.Settings.videoDoubleTapJumpDelay * 1000)
+                                ZONE_CENTER -> if (touchControls and TOUCH_FLAG_PLAY != 0) player.doPlayPause()
                             }
+                            return true
                         }
 
+                        // Single tap anywhere on the video surface only toggles HUD visibility.
                         val showHideUIRunnable = Runnable {
-                            when (numberOfTaps) {
-                                1 -> player.handler.sendEmptyMessage(if (player.isShowing) VideoPlayerActivity.HIDE_INFO else VideoPlayerActivity.SHOW_INFO)
+                            if (numberOfTaps == 1) {
+                                player.handler.sendEmptyMessage(if (player.isShowing) VideoPlayerActivity.HIDE_INFO else VideoPlayerActivity.SHOW_INFO)
                             }
                         }
 
