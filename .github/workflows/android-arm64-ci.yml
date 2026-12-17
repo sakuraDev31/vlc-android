@@ -56,11 +56,39 @@ jobs:
             .dbg
           key: arm64-native-v2-${{ steps.fsx.outputs.fsx_sha }}-${{ hashFiles('buildsystem/compile-medialibrary.sh') }}
 
-      - name: Prepare libvlcjni tested VLC tree + overlay FrostSoulX Atmos
+      - name: Prepare libvlcjni + FrostSoulX Atmos
         run: |
-          if [ ! -d "libvlcjni/vlc/.git" ]; then
-            ./buildsystem/compile.sh --init -a arm64 -vlc4
+          if [ ! -d "libvlcjni/.git" ]; then
+            rm -rf libvlcjni_tmp
+            git clone --single-branch --branch master https://code.videolan.org/videolan/libvlcjni.git libvlcjni_tmp
+            git -C libvlcjni_tmp checkout a8d53a9151d7e4a9a5dfd0a5eb1cd92669afdc21
+            mkdir -p libvlcjni
+            cp -a libvlcjni_tmp/. libvlcjni/
+            rm -rf libvlcjni_tmp
           fi
+
+          if [ "${{ steps.native_cache.outputs.cache-hit }}" = "true" ]; then
+            mkdir -p libvlcjni/vlc
+            cp -r vlc_fsx/share libvlcjni/vlc/
+            ./buildsystem/compile.sh --init -a arm64 -vlc4 -b
+            exit 0
+          fi
+
+          if [ ! -d "libvlcjni/vlc/.git" ]; then
+            if [ -d "libvlcjni/vlc/contrib" ]; then
+              rm -rf contrib_saved
+              mv libvlcjni/vlc/contrib contrib_saved
+            fi
+            rm -rf libvlcjni/vlc
+            git clone https://code.videolan.org/videolan/vlc.git libvlcjni/vlc -b master --single-branch
+            git -C libvlcjni/vlc reset --hard c84ef1eda4f14f8b57a5b266b51c843cf51ed28b
+            git -C libvlcjni/vlc am --message-id "$PWD/libvlcjni/libvlc/patches/"*.patch
+            if [ -d "contrib_saved" ]; then
+              rm -rf libvlcjni/vlc/contrib
+              mv contrib_saved libvlcjni/vlc/contrib
+            fi
+          fi
+
           rm -rf libvlcjni/vlc/modules/audio_filter/frostsoulx_immersive
           cp -r vlc_fsx/modules/audio_filter/frostsoulx_immersive libvlcjni/vlc/modules/audio_filter/
           cp vlc_fsx/modules/audio_filter/channel_mixer/frostsoulx_atmos.cpp libvlcjni/vlc/modules/audio_filter/channel_mixer/
