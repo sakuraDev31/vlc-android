@@ -569,6 +569,19 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
                 hudBinding = DataBindingUtil.bind(player.findViewById(R.id.progress_overlay)) ?: return
                 hudBinding.player = player
                 hudBinding.progress = service.playlistManager.player.progress
+                arrayOf(
+                    hudBinding.playerOverlayPlay,
+                    hudBinding.playerOverlayRewind,
+                    hudBinding.playerOverlayForward,
+                    hudBinding.playlistPrevious,
+                    hudBinding.playlistNext,
+                    hudBinding.playerOverlayTracks,
+                    hudBinding.orientationToggle,
+                    hudBinding.playerResize,
+                    hudBinding.playerOverlayAdvFunction,
+                    hudBinding.playerOverlayTime,
+                    hudBinding.playerOverlayLength
+                ).forEach { org.videolan.vlc.gui.helpers.SpringTouchHelper.attach(it, 0.88f, 1.5f) }
                 abRepeatAddMarker = hudBinding.abRepeatContainer.findViewById(R.id.ab_repeat_add_marker)
                 service.playlistManager.abRepeat.observe(player) { abvalues ->
                     if (abvalues.start != -1L && abvalues.stop != -1L && player.settings.getBoolean(KEY_ALWAYS_FAST_SEEK, false)) {

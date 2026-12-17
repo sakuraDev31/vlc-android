@@ -39,7 +39,7 @@
 
         <item name="actionModeBackground">@color/action_mode_light</item>
         <item name="background_default">@color/white</item>
-        <item name="bottom_navigation_background">@drawable/bottom_navigation_background</item>
+        <item name="bottom_navigation_background">@drawable/modern_nav_pill_bg_light</item>
         <item name="audio_header_background">@color/white</item>
         <item name="audio_header_divider">@color/grey400</item>
         <item name="default_divider">@color/black_transparent_20</item>
@@ -233,7 +233,7 @@
         <item name="actionModeStyle">@style/ActionMode.Dark</item>
         <item name="actionModeBackground">@color/action_mode_dark</item>
         <item name="background_default">@color/dark_background</item>
-        <item name="bottom_navigation_background">@drawable/bottom_navigation_background_dark</item>
+        <item name="bottom_navigation_background">@drawable/modern_nav_pill_bg_dark</item>
         <item name="audio_header_background">@color/mini_player_dark</item>
         <item name="audio_header_divider">@color/black</item>
         <item name="default_divider">@color/white_transparent_20</item>
@@ -585,6 +585,7 @@
 
     <!--Preferences-->
     <style name="VLCPreferenceTheme.Light" parent="PreferenceThemeOverlay">
+        <item name="switchStyle">@style/VLCModernSwitchStyle</item>
         <item name="android:textColorPrimary">@color/grey900</item>
         <item name="android:textColorSecondary">@color/grey700</item>
         <item name="preferenceStyle">@style/VLCPreferenceStyle</item>
@@ -598,6 +599,7 @@
     </style>
 
     <style name="VLCPreferenceTheme.Dark" parent="PreferenceThemeOverlay">
+        <item name="switchStyle">@style/VLCModernSwitchStyle</item>
         <item name="android:textColorPrimary">@color/grey50</item>
         <item name="android:textColorSecondary">@color/grey600</item>
         <item name="preferenceStyle">@style/VLCPreferenceStyle</item>
@@ -612,6 +614,11 @@
 
     <style name="VLCEditPreferenceStyle" parent="Preference.DialogPreference.EditTextPreference.Material">
         <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="VLCModernSwitchStyle" parent="Widget.AppCompat.CompoundButton.Switch">
+        <item name="android:thumb">@drawable/modern_switch_thumb</item>
+        <item name="track">@drawable/modern_switch_track</item>
     </style>
 
     <style name="VLCSwitchPreferenceStyle" parent="Preference.SwitchPreferenceCompat.Material">

@@ -23,9 +23,12 @@
 
 package org.videolan.vlc.gui.preferences
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.RecyclerView
 import androidx.preference.MultiSelectListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -87,6 +90,30 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val density = resources.displayMetrics.density
+        val padH = (12 * density).toInt()
+        val padV = (8 * density).toInt()
+        val cardGap = (6 * density).toInt()
+        val isDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val cardRes = if (isDark) R.drawable.modern_pref_card_dark else R.drawable.modern_pref_card_light
+        listView?.apply {
+            clipToPadding = false
+            setPadding(padH, padV, padH, padV)
+            addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
+                override fun onChildViewAttachedToWindow(child: View) {
+                    val lp = child.layoutParams as? ViewGroup.MarginLayoutParams
+                    if (lp != null && lp.bottomMargin != cardGap) {
+                        lp.bottomMargin = cardGap
+                        child.layoutParams = lp
+                    }
+                    if (child.findViewById<View>(android.R.id.title) != null && child.isClickable) {
+                        child.setBackgroundResource(cardRes)
+                        org.videolan.vlc.gui.helpers.SpringTouchHelper.attach(child, 0.97f, 1.5f)
+                    }
+                }
+                override fun onChildViewDetachedFromWindow(child: View) {}
+            })
+        }
         arguments?.parcelable<PreferenceItem>(EXTRA_PREF_END_POINT)?.let { endPoint ->
             selectPreference(endPoint.key)
         }
