@@ -33,12 +33,13 @@ jobs:
           echo "fsx_sha=$(git -C vlc_fsx rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Gradle packages
+        continue-on-error: true
         uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('build.gradle.kts', 'settings.gradle.kts', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'application/*/build.gradle*') }}
           restore-keys: |
             gradle-${{ runner.os }}-
 
@@ -116,12 +117,15 @@ jobs:
             ./buildsystem/compile.sh -a arm64 -vlc4 -b -t
           fi
           ./gradlew -PforceVlc4=true assembleDebug assembleRelease
+          ./gradlew --stop || true
 
       - name: Upload arm64-v8a APKs (Debug + Release)
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: vlc-android-arm64-v8a-debug-release
-          path: application/app/build/outputs/apk/**/*.apk
+          path: |
+            application/app/build/outputs/apk/debug/*.apk
+            application/app/build/outputs/apk/release/*.apk
           if-no-files-found: warn
           retention-days: 14
