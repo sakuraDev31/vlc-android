@@ -22,6 +22,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Prepare libvlcjni and vlc-refined- (feat/frostsoulx-atmos)
+        id: prep
         run: |
           git config --global --add safe.directory '*'
           git config --global user.name "Sakura"
@@ -32,11 +33,38 @@ jobs:
           git -C libvlcjni checkout a8d53a9151d7e4a9a5dfd0a5eb1cd92669afdc21
 
           git clone --depth 1 -b feat/frostsoulx-atmos https://github.com/sakuraDev31/vlc-refined-.git libvlcjni/vlc
+          echo "vlc_sha=$(git -C libvlcjni/vlc rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Cache compiled arm64-v8a native libs (libvlc + medialibrary)
+        id: native_cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            libvlcjni/libvlc/jni/libs
+            libvlcjni/libvlc/jni/obj
+            medialibrary/jni/libs
+            .dbg
+          key: arm64-native-${{ steps.prep.outputs.vlc_sha }}-${{ hashFiles('buildsystem/compile-medialibrary.sh') }}
 
       - name: Build VLC Android arm64-v8a (Debug + Release)
         run: |
-          ./buildsystem/compile.sh -a arm64 -vlc4 -b -t
-          ./gradlew -PforceVlc4=true assembleRelease
+          if [ "${{ steps.native_cache.outputs.cache-hit }}" = "true" ]; then
+            echo "Native libvlc + medialibrary cache hit; skipping C++ rebuild."
+            ./buildsystem/compile.sh --init -a arm64 -vlc4 -b
+          else
+            ./buildsystem/compile.sh -a arm64 -vlc4 -b -t
+          fi
+          ./gradlew -PforceVlc4=true assembleDebug assembleRelease
 
       - name: Upload arm64-v8a APKs (Debug + Release)
         if: success()
