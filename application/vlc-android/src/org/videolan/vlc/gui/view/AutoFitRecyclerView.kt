@@ -66,8 +66,9 @@ class AutoFitRecyclerView : RecyclerView {
             val ratio = measuredWidth / columnWidth
             val spanCount = 2.coerceAtLeast(ratio)
             gridLayoutManager!!.spanCount = spanCount
-        } else
+        } else if (spanCount > 0) {
             gridLayoutManager!!.spanCount = spanCount
+        }
 
     }
 

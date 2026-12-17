@@ -41,6 +41,7 @@ import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.appbar.AppBarLayout
@@ -220,7 +221,11 @@ class FastScroller : LinearLayout, Observer<HeadersIndex>, SchedulerCallback, Ap
         this.provider = provider
         provider.liveHeaders.observe(this, this)
         recyclerView.addOnScrollListener(scrollListener)
-        showBubble = (recyclerView.adapter as SeparatedAdapter).hasSections()
+        showBubble = when (val adapter = recyclerView.adapter) {
+            is SeparatedAdapter -> adapter.hasSections()
+            is ConcatAdapter -> adapter.adapters.any { it is SeparatedAdapter && it.hasSections() }
+            else -> false
+        }
     }
 
     override fun onDetachedFromWindow() {
@@ -365,7 +370,8 @@ class FastScroller : LinearLayout, Observer<HeadersIndex>, SchedulerCallback, Ap
     private val actor = scope.actor<Unit>(capacity = Channel.CONFLATED) {
         for (evt in channel) if (fastScrolling) {
             //ItemDecoration has to be taken into account so we add 1 for the sticky header
-            val position = layoutManager.findFirstVisibleItemPosition() + 1
+            val headerOffset = if (recyclerView.adapter is ConcatAdapter) 0 else 1
+            val position = (layoutManager.findFirstVisibleItemPosition() + headerOffset).coerceAtLeast(0)
             if (BuildConfig.DEBUG) Log.d(TAG, "findFirstVisibleItemPosition $position")
             provider?.let {
                 val pos = it.getPositionForSection(position)

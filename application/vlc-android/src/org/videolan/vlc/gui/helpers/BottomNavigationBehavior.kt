@@ -189,7 +189,7 @@ class BottomNavigationBehavior<V : View>(context: Context, attrs: AttributeSet) 
         player?.let { player ->
             if (player.layoutParams is CoordinatorLayout.LayoutParams) {
                 val params = player.layoutParams as CoordinatorLayout.LayoutParams
-                val playerBehavior = params.behavior as PlayerBehavior<*>
+                val playerBehavior = params.behavior as? PlayerBehavior<*> ?: return
                 playerBehavior.peekHeight = child.context.resources.getDimensionPixelSize(R.dimen.player_peek_height) + child.height - if (stateIsScrolling || currentState == STATE_SCROLLED_DOWN) child.translationY.toInt().coerceAtMost(child.height) else 0
             }
         }

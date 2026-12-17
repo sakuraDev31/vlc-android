@@ -527,17 +527,24 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
         val player = service?.playlistManager?.player
         val posMs = if (liveMedia != null) (player?.getCurrentTime() ?: liveMedia.time) else (fallbackMedia?.displayTime ?: 0L)
         val lenMs = if (liveMedia != null) (player?.getLength() ?: liveMedia.length) else (fallbackMedia?.length ?: 0L)
-        header.updateState {
-            it.copy(
-                media = targetMedia,
-                isPlaying = service?.isPlaying == true,
-                isLiveSession = liveMedia != null,
-                positionMs = posMs,
-                lengthMs = lenMs,
-                mediaCount = videoListAdapter.itemCount,
-                sortLabel = sortDisplayLabel(),
-                isListMode = videoListAdapter.isListMode
-            )
+        val applyUpdate = {
+            header.updateState {
+                it.copy(
+                    media = targetMedia,
+                    isPlaying = service?.isPlaying == true,
+                    isLiveSession = liveMedia != null,
+                    positionMs = posMs,
+                    lengthMs = lenMs,
+                    mediaCount = videoListAdapter.itemCount,
+                    sortLabel = sortDisplayLabel(),
+                    isListMode = videoListAdapter.isListMode
+                )
+            }
+        }
+        if (::binding.isInitialized && binding.videoGrid.isComputingLayout) {
+            binding.videoGrid.post { applyUpdate() }
+        } else {
+            applyUpdate()
         }
     }
 
