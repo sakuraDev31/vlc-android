@@ -27,6 +27,7 @@ jobs:
 
       - name: Checkout vlc-refined- (feat/frostsoulx-atmos)
         run: |
+          git config --global --add safe.directory '*'
           rm -rf vlc
           git clone --depth 1 -b feat/frostsoulx-atmos https://github.com/sakuraDev31/vlc-refined-.git vlc
 
