@@ -17,9 +17,14 @@
     <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="3dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginBottom="3dp"
+            android:background="@drawable/modern_popup_row_bg"
+            android:foreground="?attr/selectableItemBackground"
             android:focusable="true"
-            android:minHeight="70dp"
+            android:minHeight="62dp"
             android:nextFocusRight="@+id/download_sub"
             android:nextFocusForward="@+id/download_sub">
 

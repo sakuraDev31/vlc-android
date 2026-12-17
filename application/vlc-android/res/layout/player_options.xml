@@ -12,9 +12,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center|end"
-            android:elevation="8dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginBottom="12dp"
+            android:elevation="12dp"
             android:background="?attr/advanced_options_bg"
             android:clipToPadding="false"
-            android:paddingTop="@dimen/default_margin"
-            android:paddingBottom="@dimen/default_margin" />
+            android:padding="8dp" />
 </org.videolan.vlc.gui.view.TvFocusFrameLayout>

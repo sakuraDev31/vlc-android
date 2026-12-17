@@ -222,7 +222,9 @@ open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, Sched
                     topMargin = insets.top
                     topInset = insets.top
                     val bottomNavigationView = findViewById<BottomNavigationView?>(R.id.navigation)
-                    bottomNavigationView?.setPadding(bottomNavigationView.paddingLeft, bottomNavigationView.paddingTop, bottomNavigationView.paddingRight, insets.bottom)
+                    bottomNavigationView?.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                        bottomMargin = 14.dp + insets.bottom
+                    }
                     bottomInset = insets.bottom
                     if (::audioPlayer.isInitialized) audioPlayer.setBottomMargin()
                 }
@@ -258,12 +260,13 @@ open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, Sched
      * and the presence of the bottom navigation and mini player
      */
     private fun setContentBottomPadding() {
-        // insets from soft nav buttons
-        var bottomMargin = if (this is MainActivity && isTablet()) 0 else bottomInset
-        // Bottom bar navigation
-        bottomMargin += if (this is MainActivity && !isTablet()) 58.dp else 0
-        //mini player
-        bottomMargin += if (::playerBehavior.isInitialized && playerBehavior.state != STATE_HIDDEN) 72.dp else 0 + 4.dp
+        val hasMiniPlayer = ::playerBehavior.isInitialized && playerBehavior.state != STATE_HIDDEN
+        val bottomMargin = if (this is MainActivity && !isTablet()) {
+            if (hasMiniPlayer) 72.dp + bottomInset else 0
+        } else {
+            val sysBottom = if (this is MainActivity && isTablet()) 0 else bottomInset
+            sysBottom + if (hasMiniPlayer) 72.dp else 4.dp
+        }
         fragmentContainer.setPadding(fragmentContainer.paddingLeft, fragmentContainer.paddingTop, fragmentContainer.paddingRight, bottomMargin)
     }
 

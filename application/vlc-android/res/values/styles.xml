@@ -51,7 +51,7 @@
         <item name="round_background">@drawable/round_background</item>
         <item name="bottom_sheet_background">@color/white</item>
         <item name="bookmark_background">@color/white_transparent_90</item>
-        <item name="bottom_sheet_radius">16dp</item>
+        <item name="bottom_sheet_radius">22dp</item>
         <item name="bottom_navigation_color">@color/grey700</item>
         <item name="header_background">@color/whitetransparent_ea</item>
         <item name="background_default_darker">@color/grey200</item>
@@ -211,6 +211,9 @@
 
     <style name="Theme.VLC.Apearance.Black" parent="Theme.MaterialComponents.NoActionBar">
         <item name="toolbar_popup_style">@style/ThemeOverlay.MaterialComponents.Dark</item>
+        <item name="popupMenuBackground">@drawable/modern_popup_card_bg</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.VLC.AlertDialog.Dark</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.VLC.AlertDialog.Dark</item>
 
         <item name="android:gridViewStyle">@style/Theme.VLC.List</item>
         <item name="android:expandableListViewStyle">@style/Theme.VLC.List</item>
@@ -243,9 +246,9 @@
         <item name="audio_seek_bar">@drawable/audio_seekbar_black</item>
         <item name="mini_visualizer_color">@color/white_transparent_75</item>
         <item name="round_background">@drawable/round_background_dark</item>
-        <item name="bottom_sheet_background">@color/grey875</item>
+        <item name="bottom_sheet_background">@color/dark_background</item>
         <item name="bookmark_background">@color/black_transparent_80</item>
-        <item name="bottom_sheet_radius">16dp</item>
+        <item name="bottom_sheet_radius">22dp</item>
         <item name="bottom_navigation_color">@color/grey500</item>
         <item name="header_background">@color/dark_background</item>
         <item name="background_default_darker">@color/grey875</item>
@@ -284,11 +287,11 @@
         <item name="ariane_text_color">@color/grey50</item>
         <item name="ariane_text_size">14sp</item>
         <item name="player_icon_color">@color/white</item>
-        <item name="card_background">@color/black</item>
+        <item name="card_background">@color/dark_card_bg</item>
         <item name="default_separator">@color/grey700</item>
         <item name="empty_button">@style/Widget.MaterialComponents.Button.OutlinedButton</item>
 
-        <item name="card_border">@color/grey800</item>
+        <item name="card_border">#1EFFFFFF</item>
         <item name="empty_foreground">@color/grey800</item>
         <item name="empty_background">@color/grey900</item>
         <item name="disabled_overlay_color">@color/black_transparent_50</item>
@@ -390,13 +393,18 @@
         </item>
 
         <item name="bottomSheetDialogTheme">@style/AppBottomSheetDialogTheme.Player</item>
-        <item name="bottom_sheet_background">@color/black_transparent_80</item>
-        <item name="bottom_sheet_radius">4dp</item>
+        <item name="bottom_sheet_background">@color/dark_background</item>
+        <item name="bottom_sheet_radius">22dp</item>
+        <item name="switchStyle">@style/VLCModernSwitchStyle</item>
+        <item name="card_background">@color/dark_card_bg</item>
+        <item name="sliderStyle">@style/VLC.Slider.Dark</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.VLC.AlertDialog.Dark</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.VLC.AlertDialog.Dark</item>
 
-
-        <item name="colorPrimary">@color/orange800</item>
+        <item name="colorPrimary">@color/orange500</item>
         <item name="colorPrimaryDark">@color/transparent</item>
         <item name="colorAccent">@color/orange500</item>
+        <item name="colorSecondary">@color/orange500</item>
         <item name="background_default_darker">@color/grey875</item>
 
         <item name="background_default">@color/grey850</item>
@@ -667,23 +675,45 @@
         <item name="bottomSheetStyle">@style/AppModalStyle</item>
         <item name="android:windowIsFloating">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:backgroundDimAmount">0.60</item>
+        <item name="switchStyle">@style/VLCModernSwitchStyle</item>
     </style>
 
     <style name="AppBottomSheetDialogTheme.Player">
-        <item name="android:navigationBarColor">@color/black_transparent_80</item>
-
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:backgroundDimAmount">0.60</item>
+        <item name="switchStyle">@style/VLCModernSwitchStyle</item>
     </style>
 
     <style name="AppModalStyle" parent="Widget.MaterialComponents.BottomSheet.Modal">
+        <item name="backgroundTint">@android:color/transparent</item>
+    </style>
+
+    <style name="ThemeOverlay.VLC.AlertDialog.Dark" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="android:windowBackground">@drawable/modern_popup_card_bg</item>
+        <item name="colorSurface">@color/dark_background</item>
+        <item name="colorPrimary">@color/orange500</item>
+        <item name="colorAccent">@color/orange500</item>
+        <item name="buttonBarPositiveButtonStyle">@style/VLCAlertButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/VLCAlertButtonMuted</item>
+        <item name="buttonBarNeutralButtonStyle">@style/VLCAlertButtonMuted</item>
+    </style>
+
+    <style name="VLCAlertButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/orange500</item>
+    </style>
+
+    <style name="VLCAlertButtonMuted" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/grey400</item>
     </style>
 
     <style name="Theme.VLC.BottomSheetTitle">
-        <item name="android:minHeight">56dp</item>
+        <item name="android:minHeight">44dp</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:textColor">?attr/font_default</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textSize">18sp</item>
+        <item name="android:textSize">17sp</item>
     </style>
 
     <style name="Theme.VLC.HorizontalListTitle">
@@ -699,7 +729,8 @@
     <style name="VLCCardView" parent="@style/Widget.MaterialComponents.CardView">
         <item name="cardCornerRadius">16dp</item>
         <item name="strokeWidth">1dp</item>
-        <item name="strokeColor">#18FFFFFF</item>
+        <item name="strokeColor">#1EFFFFFF</item>
+        <item name="cardBackgroundColor">?attr/card_background</item>
         <item name="background">?attr/card_background</item>
         <item name="android:foreground">?android:attr/selectableItemBackground</item>
         <item name="android:clickable">true</item>

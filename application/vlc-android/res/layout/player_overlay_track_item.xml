@@ -34,13 +34,15 @@
     <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/track_container"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:background="@drawable/modern_popup_row_bg"
+            android:paddingBottom="10dp">
 
         <TextView
                 android:id="@+id/empty_view"
                 android:layout_width="wrap_content"
-                android:layout_height="50dp"
-                android:layout_marginTop="24dp"
+                android:layout_height="44dp"
+                android:layout_marginTop="12dp"
                 android:gravity="center_vertical"
                 android:text="@string/no_track"
                 android:textAlignment="center"
@@ -55,24 +57,26 @@
                 android:id="@+id/track_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="16dp"
+                android:layout_marginStart="14dp"
+                android:layout_marginTop="12dp"
                 android:layout_marginEnd="8dp"
                 android:text="@string/subtitles"
-                android:textColor="@color/white"
-                android:textSize="16sp"
+                android:textColor="@color/orange500"
+                android:textSize="15sp"
+                android:textStyle="bold"
                 app:layout_constraintEnd_toStartOf="@id/track_more"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
         <ImageView
                 android:id="@+id/track_more"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="8dp"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="10dp"
+                android:padding="7dp"
                 android:focusable="true"
                 android:contentDescription="@string/more_actions"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:background="@drawable/modern_circle_dark_btn"
                 app:layout_constraintBottom_toBottomOf="@id/track_title"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="@id/track_title"
@@ -81,7 +85,9 @@
         <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="8dp"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
                 android:id="@+id/options_container"
                 app:layout_constraintTop_toBottomOf="@+id/track_title">
 

@@ -90,25 +90,42 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        setDivider(null)
+        setDividerHeight(0)
         val density = resources.displayMetrics.density
         val padH = (12 * density).toInt()
         val padV = (8 * density).toInt()
-        val cardGap = (6 * density).toInt()
+        val cardGap = (8 * density).toInt()
+        val catTopGap = (10 * density).toInt()
+        val cardPadH = (14 * density).toInt()
+        val cardPadV = (10 * density).toInt()
         val isDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val cardRes = if (isDark) R.drawable.modern_pref_card_dark else R.drawable.modern_pref_card_light
         listView?.apply {
             clipToPadding = false
-            setPadding(padH, padV, padH, padV)
+            setPadding(padH, padV, padH, padV + (16 * density).toInt())
             addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
                 override fun onChildViewAttachedToWindow(child: View) {
+                    val vh = findContainingViewHolder(child)
+                    val pos = vh?.bindingAdapterPosition ?: RecyclerView.NO_POSITION
+                    val isCategory = child !is ViewGroup || child.findViewById<View>(android.R.id.summary) == null && child.findViewById<View>(android.R.id.widget_frame) == null && !child.isClickable && !child.isFocusable
                     val lp = child.layoutParams as? ViewGroup.MarginLayoutParams
-                    if (lp != null && lp.bottomMargin != cardGap) {
-                        lp.bottomMargin = cardGap
+                    if (lp != null) {
+                        lp.topMargin = if (isCategory && pos > 0) catTopGap else 0
+                        lp.bottomMargin = if (isCategory) (4 * density).toInt() else cardGap
                         child.layoutParams = lp
                     }
-                    if (child.findViewById<View>(android.R.id.title) != null && child.isClickable) {
+                    if (!isCategory && child.findViewById<View>(android.R.id.title) != null) {
                         child.setBackgroundResource(cardRes)
-                        org.videolan.vlc.gui.helpers.SpringTouchHelper.attach(child, 0.97f, 1.5f)
+                        child.setPadding(cardPadH, cardPadV, cardPadH, cardPadV)
+                        child.alpha = if (child.isEnabled) 1f else 0.55f
+                        if (child.isClickable) {
+                            org.videolan.vlc.gui.helpers.SpringTouchHelper.attach(child, 0.97f, 1.5f)
+                        }
+                    } else if (isCategory) {
+                        child.background = null
+                        child.alpha = 1f
+                        child.setPadding((4 * density).toInt(), (6 * density).toInt(), (4 * density).toInt(), (2 * density).toInt())
                     }
                 }
                 override fun onChildViewDetachedFromWindow(child: View) {}

@@ -119,6 +119,10 @@ class PlaylistFragment : BaseAudioBrowser<PlaylistsViewModel>(), SwipeRefreshLay
         setupLayoutManager()
 
         playlists.adapter = playlistAdapter
+        playlists.clipToPadding = false
+        val extraBottom = 88.dp + ((activity as? org.videolan.vlc.gui.AudioPlayerContainerActivity)?.bottomInset ?: 0)
+        playlists.setPadding(playlists.paddingLeft, playlists.paddingTop, playlists.paddingRight, extraBottom)
+        org.videolan.vlc.gui.helpers.SpringTouchHelper.attachRecyclerView(playlists)
         fastScroller = view.rootView.findViewById<FastScroller>(R.id.songs_fast_scroller_playlist)!!
         fastScroller.attachToCoordinator(
             requireActivity().findViewById<AppBarLayout>(R.id.appbar)!!,

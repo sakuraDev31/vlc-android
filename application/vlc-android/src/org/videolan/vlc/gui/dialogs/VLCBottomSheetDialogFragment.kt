@@ -3,6 +3,7 @@ package org.videolan.vlc.gui.dialogs
 import android.app.Dialog
 import android.content.DialogInterface
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -12,6 +13,10 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.BaseInputConnection
 import android.widget.FrameLayout
 import androidx.annotation.LayoutRes
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -21,7 +26,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.videolan.resources.AndroidDevices
 import org.videolan.tools.Settings
+import org.videolan.tools.dp
 import org.videolan.vlc.R
+import org.videolan.vlc.gui.video.VideoPlayerActivity
 import org.videolan.vlc.gui.video.VideoPlayerActivity.Companion.videoRemoteFlow
 import org.videolan.vlc.util.isTalkbackIsEnabled
 
@@ -82,10 +89,42 @@ abstract class VLCBottomSheetDialogFragment : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         lifecycleScope.launchWhenStarted {
-            dialog?.window?.setLayout(resources.getDimensionPixelSize(R.dimen.default_context_width), ViewGroup.LayoutParams.MATCH_PARENT)
-            dialog?.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)?.let {
-                val bsb = BottomSheetBehavior.from(it)
-                if (bsb.state == BottomSheetBehavior.STATE_COLLAPSED) bsb.state = getDefaultState()
+            dialog?.window?.apply {
+                setLayout(resources.getDimensionPixelSize(R.dimen.default_context_width), ViewGroup.LayoutParams.MATCH_PARENT)
+                setDimAmount(0.60f)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    isNavigationBarContrastEnforced = false
+                }
+            }
+            dialog?.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)?.let { sheet ->
+                val isDark = activity is VideoPlayerActivity ||
+                    (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+                sheet.background = ContextCompat.getDrawable(
+                    requireContext(),
+                    if (isDark) R.drawable.modern_popup_card_bg else R.drawable.modern_popup_card_bg_light
+                )
+                sheet.clipToOutline = true
+                val bsb = BottomSheetBehavior.from(sheet)
+                if (!AndroidDevices.isTv) {
+                    val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+                    bsb.maxHeight = (resources.displayMetrics.heightPixels * if (isLandscape) 0.84f else 0.74f).toInt()
+                    bsb.skipCollapsed = true
+                    sheet.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                        marginStart = 12.dp
+                        marginEnd = 12.dp
+                        bottomMargin = 14.dp
+                    }
+                    ViewCompat.setOnApplyWindowInsetsListener(sheet) { s, insets ->
+                        val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+                        s.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                            bottomMargin = 14.dp + navBottom
+                        }
+                        insets
+                    }
+                    bsb.state = BottomSheetBehavior.STATE_EXPANDED
+                } else if (bsb.state == BottomSheetBehavior.STATE_COLLAPSED) {
+                    bsb.state = getDefaultState()
+                }
             }
             dialog?.findViewById<View>(R.id.touch_outside)?.isFocusable = false
             dialog?.findViewById<View>(R.id.touch_outside)?.isFocusableInTouchMode = false

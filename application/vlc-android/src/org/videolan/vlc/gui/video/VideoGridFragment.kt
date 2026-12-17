@@ -457,15 +457,16 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
 
         // Select between grid or list
         binding.videoGrid.removeItemDecoration(gridItemDecoration!!)
+        val extraBottom = if (hasHomeHeader) 88.dp + ((activity as? org.videolan.vlc.gui.AudioPlayerContainerActivity)?.bottomInset ?: 0) else 4.dp
         if (!listMode) {
             val thumbnailWidth = res.getDimensionPixelSize(R.dimen.grid_card_thumb_width)
             val margin = binding.videoGrid.paddingStart + binding.videoGrid.paddingEnd
             val columnWidth = binding.videoGrid.getPerfectColumnWidth(thumbnailWidth, margin) - res.getDimensionPixelSize(R.dimen.left_right_1610_margin) * 2
             binding.videoGrid.columnWidth = columnWidth
             binding.videoGrid.addItemDecoration(gridItemDecoration!!)
-            binding.videoGrid.setPadding(8.dp, 4.dp, 8.dp, if (hasHomeHeader) 88.dp else 4.dp)
+            binding.videoGrid.setPadding(8.dp, 4.dp, 8.dp, extraBottom)
         } else {
-            binding.videoGrid.setPadding(0, 0, 0, if (hasHomeHeader) 88.dp else 0)
+            binding.videoGrid.setPadding(0, 0, 0, if (hasHomeHeader) extraBottom else 0)
         }
         binding.videoGrid.setNumColumns(if (listMode) 1 else -1)
         videoListAdapter.isListMode = listMode

@@ -28,6 +28,10 @@
         <org.videolan.vlc.gui.view.VerticalSeekBar
                 android:id="@+id/equalizer_seek"
                 android:layout_width="0dp"
+                app:haloColor="#33FF8800"
+                app:thumbColor="#FF8800"
+                app:trackColorActive="#FF8800"
+                app:trackColorInactive="#33FFFFFF"
                 app:tickVisible="false"
                 app:labelBehavior="gone"
                 android:layout_height="0dp"/>

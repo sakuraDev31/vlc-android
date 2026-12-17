@@ -15,23 +15,28 @@
     <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
+            android:layout_marginTop="3dp"
+            android:layout_marginBottom="3dp"
+            android:background="@drawable/modern_popup_row_bg"
+            android:foreground="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true"
-            android:minHeight="48dp">
+            android:minHeight="44dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
 
         <ImageView
                 android:id="@+id/context_option_icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginStart="24dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginStart="14dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp"
                 android:visibility="@{menuItem.icon != 0 ? View.VISIBLE : View.GONE, default=gone}"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:tint="?attr/font_default"
+                app:tint="?attr/colorPrimary"
                 tools:ignore="ContentDescription"
                 tools:src="@drawable/ic_ctx_play_normal"
                 tools:visibility="visible" />
@@ -41,15 +46,17 @@
             style="@style/VLC.CtxTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="24dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@{menuItem.title}"
+            android:textSize="14sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/context_option_icon"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_goneMarginStart="0dp"
+            app:layout_goneMarginStart="14dp"
             tools:text="Play" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

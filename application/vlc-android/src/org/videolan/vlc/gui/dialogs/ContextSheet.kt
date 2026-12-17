@@ -145,6 +145,7 @@ class ContextSheet : VLCBottomSheetDialogFragment() {
         }
         binding.ctxList.layoutManager = LinearLayoutManager(requireContext())
         binding.ctxList.adapter = ContextAdapter()
+        org.videolan.vlc.gui.helpers.SpringTouchHelper.attachRecyclerView(binding.ctxList, 0.97f, 1.0f)
         val flags = FlagSet(ContextOption::class.java).apply {
             setCapabilities(arguments?.getLong(CTX_FLAGS_KEY) ?: 0)
         }

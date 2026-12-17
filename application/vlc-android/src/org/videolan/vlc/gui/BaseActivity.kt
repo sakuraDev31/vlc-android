@@ -84,7 +84,12 @@ abstract class BaseActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         settings = Settings.getInstance(this)
         if (settings.getString("app_theme", "-1") == "0") isEdgeToEdge = false
-        if (isEdgeToEdge) enableEdgeToEdge()
+        if (isEdgeToEdge) {
+            enableEdgeToEdge()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = false
+            }
+        }
         settings = Settings.getInstance(this)
         if (isEdgeToEdge) ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, windowInsets ->
             val bars = windowInsets.getInsets(

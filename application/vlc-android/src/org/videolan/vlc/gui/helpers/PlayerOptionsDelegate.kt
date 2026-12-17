@@ -161,6 +161,7 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
             if (recyclerview.layoutManager == null) recyclerview.layoutManager = LinearLayoutManager(activity, RecyclerView.VERTICAL, false)
             recyclerview.adapter = OptionsAdapter()
             recyclerview.itemAnimator = null
+            SpringTouchHelper.attachRecyclerView(recyclerview, 0.96f, 1.0f)
 
             rootView.setOnClickListener { hide() }
         }

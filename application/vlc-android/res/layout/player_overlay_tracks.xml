@@ -39,6 +39,10 @@
                 android:id="@+id/player_overlay_tracks"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingStart="12dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="14dp"
                 android:orientation="horizontal">
 
 
@@ -56,10 +60,8 @@
             <View
                     android:id="@+id/tracks_separator_2"
                     android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="8dp"
-                    android:background="@color/white_transparent_10"
+                    android:layout_height="8dp"
+                    android:background="@android:color/transparent"
                     android:focusable="false"
                     app:layout_constraintBottom_toTopOf="@+id/subtitle_tracks"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -81,10 +83,8 @@
             <View
                     android:id="@+id/tracks_separator_3"
                     android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="8dp"
-                    android:background="@color/white_transparent_10"
+                    android:layout_height="8dp"
+                    android:background="@android:color/transparent"
                     android:focusable="false"
                     app:layout_constraintBottom_toTopOf="@+id/video_tracks"
                     app:layout_constraintEnd_toEndOf="parent"
