@@ -117,6 +117,11 @@ class MainActivity : ContentActivity(),
         setContentView(R.layout.main)
         initAudioPlayerContainerActivity()
         setupNavigation(savedInstanceState)
+        if (savedInstanceState == null && intent.getBooleanExtra("extra_open_audio", false)) {
+            startActivityForResult(Intent(this, SecondaryActivity::class.java).apply {
+                putExtra(SecondaryActivity.KEY_FRAGMENT, SecondaryActivity.AUDIO)
+            }, ACTIVITY_RESULT_SECONDARY)
+        }
 
         /* Set up the action bar */
         prepareActionBar()
@@ -277,6 +282,10 @@ class MainActivity : ContentActivity(),
     override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
         menu?.findItem(R.id.ml_menu_refresh)?.isVisible = Permissions.canReadStorage(this)
         menu?.findItem(R.id.incognito_mode)?.isChecked = Settings.getInstance(this).getBoolean(KEY_INCOGNITO, false)
+        menu?.findItem(R.id.ml_menu_search)?.isVisible = true
+        menu?.findItem(R.id.ml_menu_history)?.isVisible = true
+        menu?.findItem(R.id.ml_menu_preferences)?.isVisible = true
+        menu?.findItem(R.id.ml_menu_filter)?.isVisible = false
         return super.onPrepareOptionsMenu(menu)
     }
 
@@ -288,6 +297,17 @@ class MainActivity : ContentActivity(),
 
         // Handle item selection
         return when (item.itemId) {
+            R.id.ml_menu_history -> {
+                val intent = Intent(this, SecondaryActivity::class.java).apply {
+                    putExtra(SecondaryActivity.KEY_FRAGMENT, SecondaryActivity.HISTORY)
+                }
+                startActivityForResult(intent, ACTIVITY_RESULT_SECONDARY)
+                true
+            }
+            R.id.ml_menu_preferences -> {
+                startActivityForResult(Intent(this, PreferencesActivity::class.java), ACTIVITY_RESULT_PREFERENCES)
+                true
+            }
             // Refresh
             R.id.ml_menu_refresh -> {
                 if (Permissions.canReadStorage(this)) forceRefresh()
@@ -309,7 +329,7 @@ class MainActivity : ContentActivity(),
 
     private fun updateIncognitoModeIcon() {
         val incognito = Settings.getInstance (this).getBoolean(KEY_INCOGNITO, false)
-        toolbarIcon.setImageDrawable(ContextCompat.getDrawable(this, if (incognito) R.drawable.ic_incognito else if (BuildConfig.DEBUG && BuildConfig.VLC_MAJOR_VERSION == 4) R.drawable.ic_icon_vlc4 else R.drawable.ic_icon))
+        toolbarIcon.setImageDrawable(ContextCompat.getDrawable(this, if (incognito) R.drawable.ic_incognito else R.drawable.ic_redefined_cone))
 
     }
 

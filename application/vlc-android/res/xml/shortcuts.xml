@@ -41,7 +41,7 @@
     </shortcut>
     <shortcut
         android:shortcutId="audio"
-        android:enabled="false"
+        android:enabled="true"
         android:icon="@drawable/ic_shortcut_audio"
         android:shortcutShortLabel="@string/audio"
         android:shortcutLongLabel="@string/audio">

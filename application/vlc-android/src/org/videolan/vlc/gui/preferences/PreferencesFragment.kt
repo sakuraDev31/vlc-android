@@ -64,6 +64,7 @@ import org.videolan.vlc.gui.dialogs.PermissionListDialog
 import org.videolan.vlc.gui.helpers.UiTools
 import org.videolan.vlc.gui.preferences.search.PreferenceItem
 import org.videolan.vlc.util.Permissions
+import org.videolan.vlc.util.openLinkIfPossible
 
 class PreferencesFragment : BasePreferenceFragment(), SharedPreferences.OnSharedPreferenceChangeListener {
 
@@ -181,6 +182,14 @@ class PreferencesFragment : BasePreferenceFragment(), SharedPreferences.OnShared
             }
             "remote_access_category" -> loadFragment(PreferencesRemoteAccess())
             "android_auto_category" -> loadFragment(PreferencesAndroidAuto())
+            "about_redefined" -> {
+                val intent = Intent(requireActivity().applicationContext, SecondaryActivity::class.java)
+                intent.putExtra("fragment", SecondaryActivity.ABOUT)
+                startActivity(intent)
+            }
+            "about_credits" -> requireActivity().openLinkIfPossible("https://github.com/sakuraDev31")
+            "about_repo" -> requireActivity().openLinkIfPossible(getString(R.string.about_repo_url))
+            "about_engine_repo" -> requireActivity().openLinkIfPossible(getString(R.string.about_engine_repo_url))
             PLAYBACK_HISTORY -> {
                 val activity = activity
                 activity?.setResult(RESULT_RESTART)

@@ -160,7 +160,7 @@ class PhoneScreenhotsInstrumentedTest : BaseUITest() {
         Screengrab.setDefaultScreenshotStrategy(UiAutomatorScreenshotStrategy())
         Settings.getInstance(context).edit().putBoolean("auto_rescan", false).putBoolean(KEY_AUDIO_RESUME_CARD, false).commit()
         val intent = Intent().apply {
-            putExtra(EXTRA_TARGET, R.id.nav_audio)
+            putExtra(EXTRA_TARGET, R.id.nav_video)
             putParcelableArrayListExtra(
                 EXTRA_FOR_ESPRESSO, arrayListOf(
                     MLServiceLocator.getAbstractMediaWrapper(

@@ -138,4 +138,34 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory
+            android:title="@string/about"
+            android:key="about_category">
+
+        <Preference
+                android:title="@string/app_name"
+                android:summary="@string/about_redefined_summary"
+                android:key="about_redefined"
+                android:icon="@drawable/ic_redefined_cone"/>
+
+        <Preference
+                android:title="@string/about_credits_title"
+                android:summary="@string/about_credits_summary"
+                android:key="about_credits"
+                android:icon="@drawable/ic_information"/>
+
+        <Preference
+                android:title="@string/about_repo_title"
+                android:summary="@string/about_repo_url"
+                android:key="about_repo"
+                android:icon="@drawable/ic_more_about"/>
+
+        <Preference
+                android:title="@string/about_engine_repo_title"
+                android:summary="@string/about_engine_repo_url"
+                android:key="about_engine_repo"
+                android:icon="@drawable/ic_pref_audio"/>
+
+    </PreferenceCategory>
+
 </androidx.preference.PreferenceScreen>

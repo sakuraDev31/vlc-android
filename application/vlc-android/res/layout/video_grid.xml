@@ -9,6 +9,10 @@
         <variable
                 name="empty"
                 type="boolean" />
+
+        <variable
+                name="hasHeader"
+                type="boolean" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -27,7 +31,7 @@
                 android:id="@+id/swipeLayout"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
-                android:visibility="@{empty ? View.GONE : View.VISIBLE}"
+                android:visibility="@{!hasHeader &amp;&amp; empty ? View.GONE : View.VISIBLE}"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"

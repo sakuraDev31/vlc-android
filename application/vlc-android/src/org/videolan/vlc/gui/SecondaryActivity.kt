@@ -205,6 +205,8 @@ class SecondaryActivity : ContentActivity(), IDialogManager {
                 }
             }
             ABOUT -> fragment = AboutFragment()
+            AUDIO -> fragment = AudioBrowserFragment()
+            NETWORK -> fragment = NetworkBrowserFragment()
             STREAMS -> fragment = MRLPanelFragment()
             HISTORY -> fragment = HistoryFragment()
             VIDEO_GROUP_LIST -> {
@@ -239,6 +241,8 @@ class SecondaryActivity : ContentActivity(), IDialogManager {
 
         const val ALBUMS_SONGS = "albumsSongs"
         const val ABOUT = "about"
+        const val AUDIO = "audio"
+        const val NETWORK = "network"
         const val STREAMS = "streams"
         const val HISTORY = "history"
         const val VIDEO_GROUP_LIST = "videoGroupList"

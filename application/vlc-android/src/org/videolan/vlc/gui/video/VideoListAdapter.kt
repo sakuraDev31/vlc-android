@@ -209,23 +209,23 @@ class VideoListAdapter(private var isSeenMediaMarkerVisible: Boolean, private va
         }
 
         fun onImageClick(@Suppress("UNUSED_PARAMETER") v: View) {
-            val position = layoutPosition
-            if (isPositionValid(position)) getItem(position)?.let { eventsChannel.trySend(VideoImageClick(layoutPosition, it)) }
+            val position = bindingAdapterPosition
+            if (isPositionValid(position)) getItem(position)?.let { eventsChannel.trySend(VideoImageClick(position, it)) }
         }
 
         fun onClick(@Suppress("UNUSED_PARAMETER") v: View) {
-            val position = layoutPosition
-            if (isPositionValid(position)) getItem(position)?.let { eventsChannel.trySend(VideoClick(layoutPosition, it)) }
+            val position = bindingAdapterPosition
+            if (isPositionValid(position)) getItem(position)?.let { eventsChannel.trySend(VideoClick(position, it)) }
         }
 
         fun onMoreClick(@Suppress("UNUSED_PARAMETER") v: View) {
-            val position = layoutPosition
-            if (isPositionValid(position)) getItem(position)?.let { eventsChannel.trySend(VideoCtxClick(layoutPosition, it)) }
+            val position = bindingAdapterPosition
+            if (isPositionValid(position)) getItem(position)?.let { eventsChannel.trySend(VideoCtxClick(position, it)) }
         }
 
         fun onLongClick(@Suppress("UNUSED_PARAMETER") v: View): Boolean {
-            val position = layoutPosition
-            return isPositionValid(position) && getItem(position)?.let { eventsChannel.trySend(VideoLongClick(layoutPosition, it)).isSuccess } == true
+            val position = bindingAdapterPosition
+            return isPositionValid(position) && getItem(position)?.let { eventsChannel.trySend(VideoLongClick(position, it)).isSuccess } == true
         }
 
         override fun selectView(selected: Boolean) {
@@ -235,7 +235,7 @@ class VideoListAdapter(private var isSeenMediaMarkerVisible: Boolean, private va
             more.visibility = if (multiSelectHelper.inActionMode) View.INVISIBLE else View.VISIBLE
         }
 
-        override fun isSelected() = multiSelectHelper.isSelected(layoutPosition)
+        override fun isSelected() = multiSelectHelper.isSelected(bindingAdapterPosition)
     }
 
     private object VideoItemDiffCallback : DiffUtil.ItemCallback<MediaLibraryItem>() {

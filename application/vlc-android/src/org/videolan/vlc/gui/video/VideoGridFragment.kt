@@ -23,6 +23,7 @@ package org.videolan.vlc.gui.video
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.os.Environment
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.Menu
@@ -32,20 +33,25 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ActionMode
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.InitialPagedList
 import androidx.paging.PagedList
+import androidx.recyclerview.widget.ConcatAdapter
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.appbar.AppBarLayout
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.medialibrary.EventTools
+import org.videolan.medialibrary.MLServiceLocator
 import org.videolan.medialibrary.interfaces.Medialibrary
 import org.videolan.medialibrary.interfaces.media.Folder
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
@@ -82,7 +88,10 @@ import org.videolan.tools.retrieveParent
 import org.videolan.vlc.PlaybackService
 import org.videolan.vlc.R
 import org.videolan.vlc.databinding.VideoGridBinding
+import org.videolan.vlc.gui.MainActivity
+import org.videolan.vlc.gui.SearchActivity
 import org.videolan.vlc.gui.SecondaryActivity
+import org.videolan.vlc.gui.browser.KEY_MEDIA
 import org.videolan.vlc.gui.browser.MediaBrowserFragment
 import org.videolan.vlc.gui.dialogs.AddToGroupDialog
 import org.videolan.vlc.gui.dialogs.CONFIRM_ADD_TO_GROUP_RESULT
@@ -100,6 +109,7 @@ import org.videolan.vlc.gui.dialogs.ONLY_FAVS
 import org.videolan.vlc.gui.dialogs.RENAME_DIALOG_MEDIA
 import org.videolan.vlc.gui.dialogs.RENAME_DIALOG_NEW_NAME
 import org.videolan.vlc.gui.dialogs.RenameDialog
+import org.videolan.vlc.gui.dialogs.RenderersDialog
 import org.videolan.vlc.gui.dialogs.SavePlaylistDialog
 import org.videolan.vlc.gui.dialogs.VIDEO_GROUPING
 import org.videolan.vlc.gui.dialogs.showContext
@@ -167,10 +177,13 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
 
     private lateinit var dataObserver: RecyclerView.AdapterDataObserver
     private lateinit var videoListAdapter: VideoListAdapter
+    private var homeHeaderAdapter: HomeHeaderAdapter? = null
     private lateinit var multiSelectHelper: MultiSelectHelper<MediaLibraryItem>
     private lateinit var binding: VideoGridBinding
     private var gridItemDecoration: RecyclerView.ItemDecoration? = null
     private lateinit var settings: SharedPreferences
+    private val hasHomeHeader: Boolean
+        get() = activity is MainActivity && viewModel.group == null && viewModel.folder == null
     //in case of fragment being hosted by other fragments, it's useful to prevent the
     //FAB visibility to be locked hidden
     override val isMainNavigationPoint = false
@@ -193,6 +206,7 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
             videoListAdapter = VideoListAdapter(seenMarkVisible, !settings.getBoolean(PLAYBACK_HISTORY, true)).apply { stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY }
             dataObserver = videoListAdapter.onAnyChange {
                 updateEmptyView()
+                refreshHomeHeader()
                 if (::binding.isInitialized) binding.fastScroller.setRecyclerView(binding.videoGrid, viewModel.provider)
             }
             multiSelectHelper = videoListAdapter.multiSelectHelper
@@ -238,6 +252,7 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
                 @Suppress("UNCHECKED_CAST")
                 (it as? PagedList<MediaLibraryItem>)?.let { pagedList -> videoListAdapter.submitList(pagedList) }
                 updateEmptyView()
+                refreshHomeHeader()
                 restoreMultiSelectHelper()
                 if (it !is InitialPagedList<*, *> && activity?.isFinishing == false && viewModel.group != null && it.size < 2 && viewModel.filterQuery.isNullOrEmpty()) requireActivity().finish()
                 setFabPlayVisibility(true)
@@ -273,22 +288,7 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
                 onFabPlayClick(binding.root)
             }
             R.id.ml_menu_display_options -> {
-                //filter all sorts and keep only applicable ones
-                val sorts = arrayListOf(Medialibrary.SORT_ALPHA, Medialibrary.SORT_FILENAME, Medialibrary.SORT_ARTIST, Medialibrary.SORT_ALBUM, Medialibrary.SORT_DURATION, Medialibrary.SORT_RELEASEDATE, Medialibrary.SORT_LASTMODIFICATIONDATE, Medialibrary.SORT_FILESIZE, Medialibrary.NbMedia, Medialibrary.SORT_INSERTIONDATE).filter {
-                    viewModel.provider.canSortBy(it)
-                }
-                //Open the display settings Bottom sheet
-                DisplaySettingsDialog.newInstance(
-                    displayInCards = settings.getBoolean(KEY_VIDEOS_CARDS, true),
-                    onlyFavs = viewModel.provider.onlyFavorites,
-                    sorts = sorts,
-                    currentSort = viewModel.provider.sort,
-                    currentSortDesc = viewModel.provider.desc,
-                    videoGroup = if (viewModel.group == null && viewModel.folder == null) settings.getString(KEY_GROUP_VIDEOS, GROUP_VIDEOS_NAME) else null,
-                    defaultPlaybackActions = DefaultPlaybackActionMediaType.VIDEO.getDefaultPlaybackActions(settings),
-                    defaultActionType = getString(DefaultPlaybackActionMediaType.VIDEO.title)
-                )
-                        .show(requireActivity().supportFragmentManager, "DisplaySettingsDialog")
+                openDisplaySettingsDialog()
             }
             else -> return super.onOptionsItemSelected(item)
         }
@@ -321,11 +321,28 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
         val empty = viewModel.isEmpty()
         binding.emptyLoading.state = if (empty) EmptyLoadingState.LOADING else EmptyLoadingState.NONE
         binding.empty = empty
+        binding.hasHeader = hasHomeHeader
+        if (hasHomeHeader) {
+            searchButton.visibility = View.GONE
+            (binding.emptyLoading.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin = 350.dp
+        }
         binding.emptyLoading.setOnNoMediaClickListener {
             requireActivity().setResult(RESULT_RESTART)
         }
         swipeRefreshLayout.setOnRefreshListener(this)
-        binding.videoGrid.adapter = videoListAdapter
+        if (hasHomeHeader) {
+            if (homeHeaderAdapter == null) homeHeaderAdapter = HomeHeaderAdapter(createHomeCallbacks())
+            binding.videoGrid.adapter = ConcatAdapter(homeHeaderAdapter, videoListAdapter)
+            (binding.videoGrid.layoutManager as? GridLayoutManager)?.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                override fun getSpanSize(position: Int): Int {
+                    val glm = binding.videoGrid.layoutManager as? GridLayoutManager ?: return 1
+                    return if (position == 0) glm.spanCount else 1
+                }
+            }
+            observePlaybackForHomeHeader()
+        } else {
+            binding.videoGrid.adapter = videoListAdapter
+        }
         org.videolan.vlc.gui.helpers.SpringTouchHelper.attachRecyclerView(binding.videoGrid)
         binding.fastScroller.attachToCoordinator(requireActivity().findViewById<View>(R.id.appbar) as AppBarLayout, requireActivity().findViewById<View>(R.id.coordinator) as CoordinatorLayout, requireActivity().findViewById<View>(R.id.fab) as FloatingActionButton)
         binding.fastScroller.setRecyclerView(binding.videoGrid, viewModel.provider)
@@ -372,6 +389,7 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
                 viewModel.provider.desc = sort.second
                 viewModel.provider.saveSort()
                 viewModel.refresh()
+                refreshHomeHeader()
             }
             VIDEO_GROUPING -> {
                 val videoGroup = value as DisplaySettingsDialog.VideoGroup
@@ -445,12 +463,13 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
             val columnWidth = binding.videoGrid.getPerfectColumnWidth(thumbnailWidth, margin) - res.getDimensionPixelSize(R.dimen.left_right_1610_margin) * 2
             binding.videoGrid.columnWidth = columnWidth
             binding.videoGrid.addItemDecoration(gridItemDecoration!!)
-            binding.videoGrid.setPadding(4.dp, 4.dp, 4.dp, 4.dp)
+            binding.videoGrid.setPadding(8.dp, 4.dp, 8.dp, if (hasHomeHeader) 88.dp else 4.dp)
         } else {
-            binding.videoGrid.setPadding(0, 0, 0, 0)
+            binding.videoGrid.setPadding(0, 0, 0, if (hasHomeHeader) 88.dp else 0)
         }
         binding.videoGrid.setNumColumns(if (listMode) 1 else -1)
         videoListAdapter.isListMode = listMode
+        refreshHomeHeader()
     }
 
     override fun onFabPlayClick(view: View) {
@@ -473,6 +492,144 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
             else -> EmptyLoadingState.NONE
         }
         binding.empty = empty && !working
+        binding.hasHeader = hasHomeHeader
+    }
+
+    private fun openDisplaySettingsDialog() {
+        val sorts = arrayListOf(Medialibrary.SORT_ALPHA, Medialibrary.SORT_FILENAME, Medialibrary.SORT_ARTIST, Medialibrary.SORT_ALBUM, Medialibrary.SORT_DURATION, Medialibrary.SORT_RELEASEDATE, Medialibrary.SORT_LASTMODIFICATIONDATE, Medialibrary.SORT_FILESIZE, Medialibrary.NbMedia, Medialibrary.SORT_INSERTIONDATE).filter {
+            viewModel.provider.canSortBy(it)
+        }
+        DisplaySettingsDialog.newInstance(
+            displayInCards = settings.getBoolean(KEY_VIDEOS_CARDS, true),
+            onlyFavs = viewModel.provider.onlyFavorites,
+            sorts = sorts,
+            currentSort = viewModel.provider.sort,
+            currentSortDesc = viewModel.provider.desc,
+            videoGroup = if (viewModel.group == null && viewModel.folder == null) settings.getString(KEY_GROUP_VIDEOS, GROUP_VIDEOS_NAME) else null,
+            defaultPlaybackActions = DefaultPlaybackActionMediaType.VIDEO.getDefaultPlaybackActions(settings),
+            defaultActionType = getString(DefaultPlaybackActionMediaType.VIDEO.title)
+        ).show(requireActivity().supportFragmentManager, "DisplaySettingsDialog")
+    }
+
+    private fun sortDisplayLabel(): String = when (viewModel.provider.sort) {
+        Medialibrary.SORT_ALPHA -> getString(R.string.sortby_name)
+        Medialibrary.SORT_FILENAME -> getString(R.string.sortby_filename)
+        Medialibrary.SORT_DURATION -> getString(R.string.sortby_length)
+        else -> getString(R.string.home_sort_latest)
+    }
+
+    private fun refreshHomeHeader() {
+        val header = homeHeaderAdapter ?: return
+        val service = PlaybackService.instance
+        val liveMedia = service?.currentMediaWrapper
+        val fallbackMedia = videoListAdapter.currentList?.firstOrNull() as? MediaWrapper
+        val targetMedia = liveMedia ?: fallbackMedia
+        val player = service?.playlistManager?.player
+        val posMs = if (liveMedia != null) (player?.getCurrentTime() ?: liveMedia.time) else (fallbackMedia?.displayTime ?: 0L)
+        val lenMs = if (liveMedia != null) (player?.getLength() ?: liveMedia.length) else (fallbackMedia?.length ?: 0L)
+        header.updateState {
+            it.copy(
+                media = targetMedia,
+                isPlaying = service?.isPlaying == true,
+                isLiveSession = liveMedia != null,
+                positionMs = posMs,
+                lengthMs = lenMs,
+                mediaCount = videoListAdapter.itemCount,
+                sortLabel = sortDisplayLabel(),
+                isListMode = videoListAdapter.isListMode
+            )
+        }
+    }
+
+    private fun observePlaybackForHomeHeader() {
+        viewLifecycleOwner.lifecycleScope.launchWhenStarted {
+            PlaybackService.serviceFlow.collect { service ->
+                refreshHomeHeader()
+                service?.playlistManager?.player?.progress?.observe(viewLifecycleOwner) {
+                    refreshHomeHeader()
+                }
+            }
+        }
+    }
+
+    private fun createHomeCallbacks() = object : HomeHeaderAdapter.Callbacks {
+        override fun onSearchClick() {
+            startActivity(Intent(Intent.ACTION_SEARCH, null, requireActivity(), SearchActivity::class.java))
+        }
+        override fun onDisplaySettingsClick() {
+            openDisplaySettingsDialog()
+        }
+        override fun onHeroCardClick() {
+            val service = PlaybackService.instance
+            if (service?.currentMediaWrapper != null) {
+                if (service.isVideoPlaying) {
+                    startActivity(Intent(requireContext(), VideoPlayerActivity::class.java))
+                } else {
+                    (activity as? MainActivity)?.slideUpOrDownAudioPlayer() ?: run {
+                        if (service.isPlaying) service.pause() else service.play()
+                    }
+                }
+            } else if (videoListAdapter.itemCount > 0) {
+                viewModel.play(0)
+            }
+        }
+        override fun onHeroPlayClick() {
+            val service = PlaybackService.instance
+            if (service?.hasMedia() == true) {
+                if (service.isPlaying) service.pause() else service.play()
+                refreshHomeHeader()
+            } else if (videoListAdapter.itemCount > 0) {
+                viewModel.play(0)
+            }
+        }
+        override fun onHeroPrevClick() {
+            PlaybackService.instance?.previous(false)
+        }
+        override fun onHeroNextClick() {
+            PlaybackService.instance?.next(false)
+        }
+        override fun onHeroAudioClick() {
+            onShortcutAudio()
+        }
+        override fun onHeroCastClick() {
+            if (requireActivity().supportFragmentManager.findFragmentByTag("renderers") == null) {
+                RenderersDialog().show(requireActivity().supportFragmentManager, "renderers")
+            }
+        }
+        override fun onShortcutAudio() {
+            val intent = Intent(requireActivity(), SecondaryActivity::class.java).apply {
+                putExtra(SecondaryActivity.KEY_FRAGMENT, SecondaryActivity.AUDIO)
+            }
+            requireActivity().startActivityForResult(intent, SecondaryActivity.ACTIVITY_RESULT_SECONDARY)
+        }
+        override fun onShortcutFolders() {
+            requireActivity().findViewById<BottomNavigationView?>(R.id.navigation)?.selectedItemId = R.id.nav_directories
+        }
+        override fun onShortcutPlaylists() {
+            requireActivity().findViewById<BottomNavigationView?>(R.id.navigation)?.selectedItemId = R.id.nav_playlists
+        }
+        override fun onShortcutDownloads() {
+            val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+            if (dir != null && dir.exists()) {
+                val mw = MLServiceLocator.getAbstractMediaWrapper(dir.toUri())
+                val intent = Intent(requireActivity(), SecondaryActivity::class.java).apply {
+                    putExtra(SecondaryActivity.KEY_FRAGMENT, SecondaryActivity.FILE_BROWSER)
+                    putExtra(KEY_MEDIA, mw)
+                }
+                requireActivity().startActivityForResult(intent, SecondaryActivity.ACTIVITY_RESULT_SECONDARY)
+            } else {
+                onShortcutFolders()
+            }
+        }
+        override fun onShortcutNetwork() {
+            val intent = Intent(requireActivity(), SecondaryActivity::class.java).apply {
+                putExtra(SecondaryActivity.KEY_FRAGMENT, SecondaryActivity.NETWORK)
+            }
+            requireActivity().startActivityForResult(intent, SecondaryActivity.ACTIVITY_RESULT_SECONDARY)
+        }
+        override fun onViewModeToggle() {
+            onDisplaySettingChanged(DISPLAY_IN_CARDS, !settings.getBoolean(KEY_VIDEOS_CARDS, true))
+        }
     }
 
     override fun onRefresh() {

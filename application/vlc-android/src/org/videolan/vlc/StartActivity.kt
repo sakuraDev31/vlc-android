@@ -101,7 +101,7 @@ class StartActivity : FragmentActivity() {
             if (!action.isNullOrEmpty()) {
                 return when (action) {
                     "vlc.shortcut.video" -> R.id.nav_video
-                    "vlc.shortcut.audio" -> R.id.nav_audio
+                    "vlc.shortcut.audio" -> R.id.nav_playlists
                     "vlc.shortcut.browser" -> R.id.nav_directories
                     "vlc.shortcut.resume" -> R.id.ml_menu_last_playlist
                     else -> 0
@@ -267,7 +267,9 @@ class StartActivity : FragmentActivity() {
                 val service = PlaybackService.instance
                 if (target == R.id.ml_menu_last_playlist) {
                     PlaybackService.loadLastAudio(this, true)
-                    startApplication(tv, firstRun, upgrade, R.id.nav_audio, removeOldDevices)
+                    startApplication(tv, firstRun, upgrade, R.id.nav_video, removeOldDevices)
+                } else if (action == "vlc.shortcut.audio") {
+                    startApplication(tv, firstRun, upgrade, R.id.nav_video, removeOldDevices)
                 } else if (service != null && service.isInPiPMode.value == true) {
                     service.isInPiPMode.value = false
                     val startIntent = Intent(this, VideoPlayerActivity::class.java)
@@ -318,6 +320,7 @@ class StartActivity : FragmentActivity() {
                     .putExtra(EXTRA_UPGRADE, upgrade)
             if (tv && intent.hasExtra(EXTRA_PATH)) mainIntent.putExtra(EXTRA_PATH, intent.getStringExtra(EXTRA_PATH))
             if (target != 0) mainIntent.putExtra(EXTRA_TARGET, target)
+            if (intent.action == "vlc.shortcut.audio") mainIntent.putExtra("extra_open_audio", true)
             startActivity(mainIntent)
         } else {
             if (!tv) startOnboarding() else startActivity(Intent(Intent.ACTION_VIEW).apply { setClassName(applicationContext, TV_ONBOARDING_ACTIVITY) })

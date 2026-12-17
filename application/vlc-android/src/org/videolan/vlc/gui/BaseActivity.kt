@@ -198,6 +198,7 @@ abstract class BaseActivity : AppCompatActivity() {
         if (displayTitle) {
             findViewById<View>(R.id.toolbar_icon).setGone()
             findViewById<View>(R.id.toolbar_vlc_title).setGone()
+            findViewById<View?>(R.id.toolbar_redefined_badge)?.setGone()
         }
     }
 

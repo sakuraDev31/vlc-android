@@ -537,7 +537,7 @@ object UiTools {
             activity.startActivity(Intent(activity, FeedbackActivity::class.java))
         }
         v.findViewById<View>(R.id.about_sources_container).setOnClickListener {
-            activity.openLinkIfPossible("https://code.videolan.org/videolan/vlc-android")
+            activity.openLinkIfPossible("https://github.com/sakuraDev31/vlc-android")
         }
 
         v.findViewById<View>(R.id.about_authors_container).setOnClickListener {
