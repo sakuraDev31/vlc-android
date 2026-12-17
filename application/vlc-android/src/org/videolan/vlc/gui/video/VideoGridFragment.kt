@@ -323,7 +323,7 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
         binding.empty = empty
         binding.hasHeader = hasHomeHeader
         if (hasHomeHeader) {
-            searchButton.visibility = View.GONE
+            view.findViewById<View>(R.id.searchButton)?.visibility = View.GONE
             (binding.emptyLoading.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin = 350.dp
         }
         binding.emptyLoading.setOnNoMediaClickListener {
