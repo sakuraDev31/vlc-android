@@ -228,12 +228,12 @@ tasks.register<Jar>("generateSources") {
 dependencies {
     add("devApi", project(":libvlcjni:libvlc"))
     add("devApi", project(":medialibrary"))
-    add("debugApi", "org.videolan.android:libvlc-all:${rootProject.extra["libvlcVersion"]}")
-    add("debugApi", "org.videolan.android:medialibrary-all:${rootProject.extra["medialibraryVersion"]}")
-    add("releaseApi", "org.videolan.android:libvlc-all:${rootProject.extra["libvlcVersion"]}")
-    add("releaseApi", "org.videolan.android:medialibrary-all:${rootProject.extra["medialibraryVersion"]}")
-    add("signedReleaseApi", "org.videolan.android:libvlc-all:${rootProject.extra["libvlcVersion"]}")
-    add("signedReleaseApi", "org.videolan.android:medialibrary-all:${rootProject.extra["medialibraryVersion"]}")
+    add("debugApi", project(":libvlcjni:libvlc"))
+    add("debugApi", project(":medialibrary"))
+    add("releaseApi", project(":libvlcjni:libvlc"))
+    add("releaseApi", project(":medialibrary"))
+    add("signedReleaseApi", project(":libvlcjni:libvlc"))
+    add("signedReleaseApi", project(":medialibrary"))
 
     api(project(":application:tools"))
     api(project(":application:resources"))

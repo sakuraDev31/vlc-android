@@ -78,7 +78,7 @@ tasks.register<Delete>("cleanExtra") {
 
 dependencies {
     add("releaseImplementation", project(":libvlcjni:libvlc"))
-    add("debugImplementation", "org.videolan.android:libvlc-all:${rootProject.extra["libvlcVersion"]}")
+    add("debugImplementation", project(":libvlcjni:libvlc"))
     add("devImplementation", project(":libvlcjni:libvlc"))
     api(libs.androidx.legacy.v4)
     api(libs.androidx.core)

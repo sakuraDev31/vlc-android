@@ -152,6 +152,17 @@ jobs:
           ./gradlew -PforceVlc4=true assembleDebug assembleRelease
           ./gradlew --stop || true
 
+          echo "Verifying frostsoulx_atmos inside packaged APKs..."
+          python3 - << 'PY'
+          import glob, zipfile
+          for apk in sorted(glob.glob("application/app/build/outputs/apk/*/*.apk")):
+              with zipfile.ZipFile(apk) as z:
+                  data = z.read("lib/arm64-v8a/libvlc.so")
+                  if b"frostsoulx-order" not in data or b"frostsoulx_atmos" not in data:
+                      raise SystemExit(f"ERROR: {apk} packaged stock libvlc.so without frostsoulx_atmos!")
+                  print(f"Verified frostsoulx_atmos inside {apk} ({len(data)} bytes libvlc.so)")
+          PY
+
       - name: Upload arm64-v8a APKs (Debug + Release)
         if: success()
         uses: actions/upload-artifact@v4

@@ -103,7 +103,7 @@ android {
             val isReleaseBuild = taskNames.any { it.lowercase().contains(Regex("assemble.*release")) }
             isEnable = isReleaseBuild
             reset()
-            include("x86", "x86_64", "armeabi-v7a", "arm64-v8a")
+            include("arm64-v8a")
         }
     }
 
