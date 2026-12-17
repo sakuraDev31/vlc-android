@@ -114,6 +114,7 @@ class HistoryFragment : MediaBrowserFragment<HistoryModel>(), IRefreshable, IHis
         historyAdapter.events.onEach { it.process() }.launchWhenStarted(lifecycleScope)
         list.layoutManager = LinearLayoutManager(activity)
         list.adapter = historyAdapter
+        org.videolan.vlc.gui.helpers.SpringTouchHelper.attachRecyclerView(list)
         list.nextFocusUpId = R.id.ml_menu_search
         list.nextFocusLeftId = android.R.id.list
         list.nextFocusRightId = android.R.id.list

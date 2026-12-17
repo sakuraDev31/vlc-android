@@ -647,6 +647,7 @@
 
     <style name="VLCPreferenceCategoryStyle" parent="Preference.Category.Material">
         <item name="iconSpaceReserved">false</item>
+        <item name="android:textColor">@color/orange500</item>
     </style>
 
     <!-- Tips Apearance-->
@@ -696,7 +697,9 @@
     </style>
 
     <style name="VLCCardView" parent="@style/Widget.MaterialComponents.CardView">
-        <item name="cardCornerRadius">4dp</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="strokeColor">#18FFFFFF</item>
         <item name="background">?attr/card_background</item>
         <item name="android:foreground">?android:attr/selectableItemBackground</item>
         <item name="android:clickable">true</item>

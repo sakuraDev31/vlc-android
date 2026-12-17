@@ -317,10 +317,11 @@
 
             <ImageView
                     android:id="@+id/player_overlay_tracks"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:padding="8dp"
                     android:layout_marginStart="@dimen/small_margins_sides"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:background="@drawable/modern_hud_circle_btn"
                     android:clickable="true"
                     android:contentDescription="@string/tracks"
                     android:focusable="true"
@@ -336,12 +337,13 @@
 
             <ImageView
                     android:id="@+id/orientation_toggle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:padding="8dp"
                     android:layout_gravity="center_vertical"
                     android:layout_marginStart="@dimen/small_margins_sides"
                     android:contentDescription="@string/lock_orientation_description"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:background="@drawable/modern_hud_circle_btn"
                     android:focusable="true"
                     android:visibility="visible"
                     tools:visibility="visible"
@@ -382,10 +384,11 @@
 
             <ImageView
                     android:id="@+id/player_overlay_rewind"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:padding="9dp"
                     android:layout_marginEnd="@dimen/large_margins_center"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:background="@drawable/modern_hud_circle_btn"
                     android:clickable="true"
                     android:focusable="true"
                     android:longClickable="true"
@@ -433,10 +436,11 @@
 
             <ImageView
                     android:id="@+id/player_overlay_forward"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:padding="9dp"
                     android:layout_marginStart="@dimen/large_margins_center"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:background="@drawable/modern_hud_circle_btn"
                     android:clickable="true"
                     android:focusable="true"
                     android:longClickable="true"
@@ -498,10 +502,11 @@
 
             <ImageView
                     android:id="@+id/player_resize"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:padding="8dp"
                     android:layout_marginEnd="@dimen/small_margins_sides"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:background="@drawable/modern_hud_circle_btn"
                     android:clickable="true"
                     android:contentDescription="@string/aspect_ratio"
                     android:focusable="true"
@@ -517,10 +522,11 @@
 
             <ImageView
                     android:id="@+id/player_overlay_adv_function"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:padding="8dp"
                     android:layout_marginEnd="@dimen/small_margins_sides"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:background="@drawable/modern_hud_circle_btn"
                     android:clickable="true"
                     android:contentDescription="@string/advanced"
                     android:focusable="true"

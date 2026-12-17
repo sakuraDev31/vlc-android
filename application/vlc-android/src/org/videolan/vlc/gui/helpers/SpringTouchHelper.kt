@@ -5,6 +5,7 @@ import android.view.Choreographer
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import kotlin.math.abs
 
@@ -132,5 +133,19 @@ object SpringTouchHelper {
             }
         }
         navView.post { attachItems() }
+    }
+
+    fun attachRecyclerView(rv: RecyclerView?, pressedScale: Float = 0.96f, pressedOffsetDp: Float = 1.5f) {
+        if (rv == null) return
+        if (rv.getTag(0x53505252) == true) return
+        rv.setTag(0x53505252, true)
+        rv.addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
+            override fun onChildViewAttachedToWindow(child: View) {
+                if (child.isClickable || child.hasOnClickListeners()) {
+                    attach(child, pressedScale, pressedOffsetDp)
+                }
+            }
+            override fun onChildViewDetachedFromWindow(child: View) {}
+        })
     }
 }

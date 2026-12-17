@@ -246,6 +246,7 @@ abstract class BaseAudioBrowser<T : MedialibraryViewModel> : MediaBrowserFragmen
     }
 
     fun setupLayoutManager(providerInCard: Boolean, list: RecyclerView, provider: MedialibraryProvider<MediaLibraryItem>, adapter: AudioBrowserAdapter, spacing: Int) {
+        org.videolan.vlc.gui.helpers.SpringTouchHelper.attachRecyclerView(list)
         if (list.itemDecorationCount > 0) {
             list.removeItemDecorationAt(0)
         }

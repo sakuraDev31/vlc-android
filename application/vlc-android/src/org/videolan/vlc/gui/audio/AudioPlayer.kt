@@ -250,6 +250,15 @@ class AudioPlayer : Fragment(), PlaylistAdapter.IPlayer, TextWatcher, IAudioPlay
         super.onViewCreated(view, savedInstanceState)
         binding.songsList.layoutManager = LinearLayoutManager(view.context)
         binding.songsList.adapter = playlistAdapter
+        org.videolan.vlc.gui.helpers.SpringTouchHelper.attachRecyclerView(binding.songsList)
+        arrayOf(
+            binding.playPause,
+            binding.headerPlayPause,
+            binding.shuffle,
+            binding.headerShuffle,
+            binding.repeat,
+            binding.headerRepeat
+        ).forEach { org.videolan.vlc.gui.helpers.SpringTouchHelper.attach(it, 0.88f, 1.5f) }
         binding.audioMediaSwitcher.setAudioMediaSwitcherListener(headerMediaSwitcherListener)
         binding.coverMediaSwitcher.setAudioMediaSwitcherListener(coverMediaSwitcherListener)
         binding.playlistSearchText.editText?.addTextChangedListener(this)
