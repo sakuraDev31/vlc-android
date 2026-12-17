@@ -72,7 +72,6 @@
             android:layout_marginBottom="10dp"
             android:background="?attr/bottom_navigation_background"
             app:elevation="18dp"
-            app:itemActiveIndicatorEnabled="true"
             app:itemIconTint="@color/bottom_navigation_selector"
             app:itemRippleColor="?attr/bottom_navigation_focus"
             app:itemTextColor="@color/bottom_navigation_selector"
