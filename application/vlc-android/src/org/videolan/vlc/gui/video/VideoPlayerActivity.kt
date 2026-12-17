@@ -420,7 +420,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
         override fun onStopTrackingTouch(seekBar: SeekBar) {
             isDragging = false
             overlayDelegate.showOverlay(true)
-            seek(seekBar.progress.toLong(), fromUser = true, fast = false)
+            seek(seekBar.progress.toLong(), fromUser = true, fast = true)
         }
 
         override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {

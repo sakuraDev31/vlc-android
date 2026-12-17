@@ -39,8 +39,13 @@ class HistoryModel(context: Context, coroutineContextProvider: CoroutineContextP
 
     override suspend fun updateList() {
         if (!Settings.getInstance(context).getBoolean(PLAYBACK_HISTORY, true)) return
-        dataset.value = withContext(coroutineContextProvider.Default) { medialibrary.history(
-            Medialibrary.HISTORY_TYPE_LOCAL).toMutableList() }
+        dataset.value = withContext(coroutineContextProvider.Default) {
+            val items = medialibrary.history(Medialibrary.HISTORY_TYPE_LOCAL).toMutableList()
+            if (Settings.includeMissing) items
+            else items.filterTo(mutableListOf()) { mw ->
+                mw.isPresent && (mw.uri.scheme != "file" || mw.uri.path?.let { java.io.File(it).exists() } != false)
+            }
+        }
     }
 
     fun moveUp(media: MediaWrapper) = dataset.move(media, 0)

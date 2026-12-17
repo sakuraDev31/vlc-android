@@ -373,7 +373,15 @@ class MediaParsingService : LifecycleService(), DevicesDiscoveryCb {
                 //refresh has already be done in [MediaParsingService.initMedialib]
                 exitCommand()
             }
-            settings.getBoolean(KEY_MEDIALIBRARY_AUTO_RESCAN, true) -> reload(null)
+            settings.getBoolean(KEY_MEDIALIBRARY_AUTO_RESCAN, true) -> {
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (now - lastAutoRescanMs > 5 * 60 * 1000L) {
+                    lastAutoRescanMs = now
+                    reload(null)
+                } else {
+                    exitCommand()
+                }
+            }
             else -> exitCommand()
         }
     }
@@ -596,6 +604,7 @@ class MediaParsingService : LifecycleService(), DevicesDiscoveryCb {
         get() = dispatcher.lifecycle
 
     companion object {
+        private var lastAutoRescanMs = 0L
         val progress = MutableLiveData<ScanProgress?>()
         val discoveryError = MutableLiveData<DiscoveryError>()
         val newStorages = MutableLiveData<MutableList<String>>()
