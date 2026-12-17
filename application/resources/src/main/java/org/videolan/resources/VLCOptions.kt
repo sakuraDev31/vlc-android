@@ -239,9 +239,11 @@ object VLCOptions {
                     options.add("--no-audio-replay-gain-peak-protection")
             }
             if (pref.getBoolean(KEY_FROSTSOULX_ATMOS_ENABLE, false)) {
+                val order = pref.getString(KEY_FROSTSOULX_ATMOS_ORDER, "2")?.toIntOrNull()?.coerceIn(1, 3) ?: 2
+                val lfeGain = pref.getString(KEY_FROSTSOULX_ATMOS_LFE_GAIN, "0.707")?.replace(',', '.')?.toFloatOrNull()?.coerceIn(0f, 2f) ?: 0.707f
                 options.add("--audio-filter=frostsoulx_atmos")
-                options.add("--frostsoulx-order=${pref.getString(KEY_FROSTSOULX_ATMOS_ORDER, "2")}")
-                options.add("--frostsoulx-lfe-gain=${pref.getString(KEY_FROSTSOULX_ATMOS_LFE_GAIN, "0.707")}")
+                options.add("--frostsoulx-order=$order")
+                options.add("--frostsoulx-lfe-gain=${String.format(java.util.Locale.ENGLISH, "%.4f", lfeGain)}")
                 if (pref.getBoolean(KEY_FROSTSOULX_ATMOS_HEADTRACK, true))
                     options.add("--frostsoulx-headtrack")
                 else

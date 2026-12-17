@@ -153,7 +153,7 @@ class PreferencesAudio : BasePreferenceFragment(), SharedPreferences.OnSharedPre
             KEY_AUDIO_DIGITAL_OUTPUT -> updatePassThroughSummary()
             KEY_AUDIO_PREFERRED_LANGUAGE -> updatePreferredAudioTrack()
             KEY_AUDIO_REPLAY_GAIN_ENABLE, KEY_AUDIO_REPLAY_GAIN_MODE, KEY_AUDIO_REPLAY_GAIN_PEAK_PROTECTION,
-            KEY_FROSTSOULX_ATMOS_ENABLE, KEY_FROSTSOULX_ATMOS_ORDER, KEY_FROSTSOULX_ATMOS_HEADTRACK -> lifecycleScope.launch { restartLibVLC() }
+            KEY_FROSTSOULX_ATMOS_ENABLE, KEY_FROSTSOULX_ATMOS_ORDER, KEY_FROSTSOULX_ATMOS_HEADTRACK -> lifecycleScope.launch { restartLibVLC(key) }
             KEY_AUDIO_REPLAY_GAIN_DEFAULT, KEY_AUDIO_REPLAY_GAIN_PREAMP, KEY_FROSTSOULX_ATMOS_LFE_GAIN -> {
                 val defValue = when (key) {
                     KEY_AUDIO_REPLAY_GAIN_DEFAULT -> "-7.0"
@@ -163,7 +163,9 @@ class PreferencesAudio : BasePreferenceFragment(), SharedPreferences.OnSharedPre
                 val newValue = sharedPreferences.getString(key, defValue)
                 var fmtValue = defValue
                 try {
-                    fmtValue = DecimalFormat("###0.0###", DecimalFormatSymbols(Locale.ENGLISH)).format(newValue?.toDouble())
+                    val parsed = newValue?.replace(',', '.')?.toDouble()
+                    val clamped = if (key == KEY_FROSTSOULX_ATMOS_LFE_GAIN && parsed != null) parsed.coerceIn(0.0, 2.0) else parsed
+                    fmtValue = DecimalFormat("###0.0###", DecimalFormatSymbols(Locale.ENGLISH)).format(clamped)
                 } catch (e: IllegalArgumentException) {
                     Log.w(TAG, "Could not parse value: $newValue. Setting $key to $fmtValue", e)
                 } finally {
@@ -173,15 +175,29 @@ class PreferencesAudio : BasePreferenceFragment(), SharedPreferences.OnSharedPre
                             putString(key, fmtValue)
                             findPreference<EditTextPreference>(key)?.let { it.text = fmtValue }
                         }
-                    } else lifecycleScope.launch { restartLibVLC() }
+                    } else lifecycleScope.launch { restartLibVLC(key) }
                 }
             }
         }
     }
 
-    private suspend fun restartLibVLC() {
-        VLCInstance.restart()
-        restartMediaPlayer()
+    private suspend fun restartLibVLC(changedKey: String? = null) {
+        try {
+            VLCInstance.restart()
+            if (isAdded && activity != null) restartMediaPlayer()
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to restart LibVLC for $changedKey", e)
+            val prefs = preferenceManager.sharedPreferences
+            if ((changedKey == KEY_FROSTSOULX_ATMOS_ENABLE ||
+                changedKey == KEY_FROSTSOULX_ATMOS_ORDER ||
+                changedKey == KEY_FROSTSOULX_ATMOS_LFE_GAIN ||
+                changedKey == KEY_FROSTSOULX_ATMOS_HEADTRACK) &&
+                prefs?.getBoolean(KEY_FROSTSOULX_ATMOS_ENABLE, false) == true) {
+                prefs.edit { putBoolean(KEY_FROSTSOULX_ATMOS_ENABLE, false) }
+                findPreference<TwoStatePreference>(KEY_FROSTSOULX_ATMOS_ENABLE)?.isChecked = false
+            }
+            activity?.let { UiTools.snacker(it, e.message ?: getString(R.string.custom_libvlc_options_invalid)) }
+        }
     }
 
     private fun prepareLocaleList() {

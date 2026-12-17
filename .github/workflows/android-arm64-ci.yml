@@ -144,6 +144,11 @@ jobs:
           else
             ./buildsystem/compile.sh -a arm64 -vlc4 -b -t
           fi
+          echo "Verifying frostsoulx_atmos in libvlc.so..."
+          strings libvlcjni/libvlc/jni/libs/arm64-v8a/libvlc.so | grep -E "frostsoulx|FrostSoulX" | head -n 30 || {
+            echo "ERROR: frostsoulx_atmos symbols/options missing from libvlc.so!"
+            exit 1
+          }
           ./gradlew -PforceVlc4=true assembleDebug assembleRelease
           ./gradlew --stop || true
 

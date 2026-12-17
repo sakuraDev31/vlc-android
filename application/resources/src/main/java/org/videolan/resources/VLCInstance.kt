@@ -60,10 +60,18 @@ object VLCInstance : SingletonHolder<ILibVLC, Context>({ init(it.applicationCont
 
     @Throws(IllegalStateException::class)
     suspend fun restart() = withContext(Dispatchers.IO) {
-        sLibVLC.release()
-        sLibVLC = libVLCFactory.getFromOptions(AppContextProvider.appContext, VLCOptions.libOptions)
-        instance = sLibVLC
-        Medialibrary.getInstance().setLibVLCInstance((sLibVLC as LibVLC).instance)
+        synchronized(this@VLCInstance) {
+            val ctx = AppContextProvider.appContext
+            if (!VLCUtil.hasCompatibleCPU(ctx)) {
+                throw IllegalStateException("LibVLC initialisation failed: " + VLCUtil.getErrorMsg())
+            }
+            val oldLibVLC = if (::sLibVLC.isInitialized) sLibVLC else null
+            val newLibVLC = libVLCFactory.getFromOptions(ctx, VLCOptions.libOptions)
+            sLibVLC = newLibVLC
+            instance = newLibVLC
+            Medialibrary.getInstance().setLibVLCInstance((newLibVLC as LibVLC).instance)
+            oldLibVLC?.release()
+        }
     }
 
     fun testCompatibleCPU(context: Context): Boolean {
