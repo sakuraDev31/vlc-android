@@ -1,0 +1,47 @@
+name: VLC Android arm64-v8a CI
+
+on:
+  push:
+    branches:
+      - master
+      - 'feat/**'
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-arm64:
+    runs-on: ubuntu-latest
+    container:
+      image: registry.videolan.org/vlc-debian-android:20260610055743
+    strategy:
+      fail-fast: false
+      matrix:
+        build_type: [Debug, Release]
+
+    steps:
+      - name: Checkout vlc-android
+        uses: actions/checkout@v4
+
+      - name: Checkout vlc-refined- (feat/frostsoulx-atmos)
+        run: |
+          rm -rf vlc
+          git clone --depth 1 -b feat/frostsoulx-atmos https://github.com/sakuraDev31/vlc-refined-.git vlc
+
+      - name: Build VLC Android arm64-v8a (${{ matrix.build_type }})
+        run: |
+          EXTRA_ARGS=""
+          if [ "${{ matrix.build_type }}" = "Release" ]; then
+            EXTRA_ARGS="--release"
+          fi
+          ./buildsystem/compile.sh -a arm64 -vlc4 -b -t $EXTRA_ARGS
+
+      - name: Upload arm64-v8a APK (${{ matrix.build_type }})
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vlc-android-arm64-v8a-${{ matrix.build_type }}
+          path: application/app/build/outputs/apk/**/*.apk
+          if-no-files-found: warn
+          retention-days: 14
