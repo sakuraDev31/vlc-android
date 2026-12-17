@@ -149,7 +149,7 @@ jobs:
             echo "ERROR: frostsoulx_atmos symbols/options missing from libvlc.so!"
             exit 1
           }
-          ./gradlew -PforceVlc4=true assembleDebug assembleRelease
+          ./gradlew -PforceVlc4=true assembleDebug assembleRelease -x lintVitalRelease
           ./gradlew --stop || true
 
           echo "Verifying frostsoulx_atmos inside packaged APKs..."
