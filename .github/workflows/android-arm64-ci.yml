@@ -21,19 +21,16 @@ jobs:
       - name: Checkout vlc-android
         uses: actions/checkout@v4
 
-      - name: Prepare libvlcjni and vlc-refined- (feat/frostsoulx-atmos)
-        id: prep
+      - name: Fetch FrostSoulX Atmos module from vlc-refined- (feat/frostsoulx-atmos)
+        id: fsx
         run: |
           git config --global --add safe.directory '*'
           git config --global user.name "Sakura"
           git config --global user.email "sakuraDev31@users.noreply.github.com"
 
-          rm -rf libvlcjni vlc
-          git clone --single-branch --branch master https://code.videolan.org/videolan/libvlcjni.git libvlcjni
-          git -C libvlcjni checkout a8d53a9151d7e4a9a5dfd0a5eb1cd92669afdc21
-
-          git clone --depth 1 -b feat/frostsoulx-atmos https://github.com/sakuraDev31/vlc-refined-.git libvlcjni/vlc
-          echo "vlc_sha=$(git -C libvlcjni/vlc rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          rm -rf vlc_fsx
+          git clone --depth 1 -b feat/frostsoulx-atmos https://github.com/sakuraDev31/vlc-refined-.git vlc_fsx
+          echo "fsx_sha=$(git -C vlc_fsx rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Gradle packages
         uses: actions/cache@v4
@@ -45,7 +42,7 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-
 
-      - name: Cache compiled arm64-v8a native libs (libvlc + medialibrary)
+      - name: Cache compiled arm64-v8a native libs & contribs
         id: native_cache
         uses: actions/cache@v4
         with:
@@ -53,13 +50,67 @@ jobs:
             libvlcjni/libvlc/jni/libs
             libvlcjni/libvlc/jni/obj
             medialibrary/jni/libs
+            libvlcjni/vlc/contrib/aarch64-linux-android
+            libvlcjni/vlc/contrib/tarballs
             .dbg
-          key: arm64-native-${{ steps.prep.outputs.vlc_sha }}-${{ hashFiles('buildsystem/compile-medialibrary.sh') }}
+          key: arm64-native-v2-${{ steps.fsx.outputs.fsx_sha }}-${{ hashFiles('buildsystem/compile-medialibrary.sh') }}
+
+      - name: Prepare libvlcjni tested VLC tree + overlay FrostSoulX Atmos
+        run: |
+          if [ ! -d "libvlcjni/vlc/.git" ]; then
+            ./buildsystem/compile.sh --init -a arm64 -vlc4
+          fi
+          rm -rf libvlcjni/vlc/modules/audio_filter/frostsoulx_immersive
+          cp -r vlc_fsx/modules/audio_filter/frostsoulx_immersive libvlcjni/vlc/modules/audio_filter/
+          cp vlc_fsx/modules/audio_filter/channel_mixer/frostsoulx_atmos.cpp libvlcjni/vlc/modules/audio_filter/channel_mixer/
+
+          if ! grep -q "libfrostsoulx_atmos_plugin_la" libvlcjni/vlc/modules/audio_filter/Makefile.am; then
+            cat >> libvlcjni/vlc/modules/audio_filter/Makefile.am << 'EOF'
+
+          libfrostsoulx_atmos_plugin_la_SOURCES = \
+          	audio_filter/channel_mixer/frostsoulx_atmos.cpp \
+          	audio_filter/frostsoulx_immersive/src/dsp/partitioned_convolver.cpp \
+          	audio_filter/frostsoulx_immersive/src/spatial/ambisonics.cpp \
+          	audio_filter/frostsoulx_immersive/src/spatial/hrtf.cpp \
+          	audio_filter/frostsoulx_immersive/src/spatial/spatial_renderer.cpp \
+          	audio_filter/frostsoulx_immersive/src/spatial/space_profile.cpp \
+          	audio_filter/frostsoulx_immersive/src/spatial/rir_generator.cpp \
+          	audio_filter/frostsoulx_immersive/src/spatial/spatial_source.cpp \
+          	audio_filter/frostsoulx_immersive/src/spatial/object_audio_engine.cpp
+          libfrostsoulx_atmos_plugin_la_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir)/audio_filter/frostsoulx_immersive/include
+          libfrostsoulx_atmos_plugin_la_CXXFLAGS = $(AM_CXXFLAGS) -std=c++17
+          libfrostsoulx_atmos_plugin_la_LIBADD = $(LIBM)
+          audio_filter_PLUGINS += libfrostsoulx_atmos_plugin.la
+          EOF
+          fi
+
+          if ! grep -q "frostsoulx_atmos" libvlcjni/vlc/modules/audio_filter/meson.build; then
+            cat >> libvlcjni/vlc/modules/audio_filter/meson.build << 'EOF'
+
+          vlc_modules += {
+              'name' : 'frostsoulx_atmos',
+              'sources' : files(
+                  'channel_mixer/frostsoulx_atmos.cpp',
+                  'frostsoulx_immersive/src/dsp/partitioned_convolver.cpp',
+                  'frostsoulx_immersive/src/spatial/ambisonics.cpp',
+                  'frostsoulx_immersive/src/spatial/hrtf.cpp',
+                  'frostsoulx_immersive/src/spatial/spatial_renderer.cpp',
+                  'frostsoulx_immersive/src/spatial/space_profile.cpp',
+                  'frostsoulx_immersive/src/spatial/rir_generator.cpp',
+                  'frostsoulx_immersive/src/spatial/spatial_source.cpp',
+                  'frostsoulx_immersive/src/spatial/object_audio_engine.cpp',
+              ),
+              'include_directories' : include_directories('frostsoulx_immersive/include'),
+              'dependencies' : [m_lib],
+              'plugin_dir' : 'audio_filter',
+          }
+          EOF
+          fi
 
       - name: Build VLC Android arm64-v8a (Debug + Release)
         run: |
           if [ "${{ steps.native_cache.outputs.cache-hit }}" = "true" ]; then
-            echo "Native libvlc + medialibrary cache hit; skipping C++ rebuild."
+            echo "Native cache hit; skipping C++ rebuild."
             ./buildsystem/compile.sh --init -a arm64 -vlc4 -b
           else
             ./buildsystem/compile.sh -a arm64 -vlc4 -b -t
