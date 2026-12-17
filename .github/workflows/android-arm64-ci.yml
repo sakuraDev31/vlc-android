@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: registry.videolan.org/vlc-debian-android:20260610055743
+      options: --user 0:0
     strategy:
       fail-fast: false
       matrix:
