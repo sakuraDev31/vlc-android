@@ -1,94 +1,74 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-  ~ *************************************************************************
-  ~  player_overlay_track_track.xml
-  ~ **************************************************************************
-  ~ Copyright © 2020 VLC authors and VideoLAN
-  ~ Author: Nicolas POMEPUY
-  ~ This program is free software; you can redistribute it and/or modify
-  ~ it under the terms of the GNU General Public License as published by
-  ~ the Free Software Foundation; either version 2 of the License, or
-  ~ (at your option) any later version.
-  ~
-  ~ This program is distributed in the hope that it will be useful,
-  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
-  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-  ~ GNU General Public License for more details.
-  ~
-  ~ You should have received a copy of the GNU General Public License
-  ~ along with this program; if not, write to the Free Software
-  ~ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
-  ~ ***************************************************************************
-  ~
-  ~
-  -->
+<?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:app="http://schemas.android.com/apk/res-auto"
         xmlns:tools="http://schemas.android.com/tools">
 
     <data>
-
         <import type="android.view.View" />
-
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/track_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/modern_popup_row_bg"
-            android:paddingBottom="10dp">
+            android:background="@android:color/transparent"
+            android:paddingStart="10dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="8dp">
 
-        <TextView
-                android:id="@+id/empty_view"
-                android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:layout_marginTop="12dp"
-                android:gravity="center_vertical"
-                android:text="@string/no_track"
-                android:textAlignment="center"
-                android:textColor="@color/white_transparent_50"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="parent"
+        <ImageView
+                android:id="@+id/track_header_icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginStart="4dp"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                app:layout_constraintBottom_toBottomOf="@+id/track_title"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/options_container"
-                tools:visibility="visible" />
+                app:layout_constraintTop_toTopOf="@+id/track_title"
+                app:srcCompat="@drawable/ic_hud_waveform"
+                app:tint="?attr/vlcAccent" />
 
         <TextView
                 android:id="@+id/track_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
-                android:layout_marginTop="12dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="4dp"
                 android:layout_marginEnd="8dp"
+                android:fontFamily="sans-serif-medium"
                 android:text="@string/subtitles"
-                android:textColor="@color/orange500"
+                android:textColor="?attr/vlcAccent"
                 android:textSize="15sp"
                 android:textStyle="bold"
                 app:layout_constraintEnd_toStartOf="@id/track_more"
-                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintStart_toEndOf="@id/track_header_icon"
                 app:layout_constraintTop_toTopOf="parent" />
 
         <ImageView
                 android:id="@+id/track_more"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:layout_marginEnd="10dp"
-                android:padding="7dp"
-                android:focusable="true"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="2dp"
+                android:background="@drawable/modern_track_chevron_bg"
                 android:contentDescription="@string/more_actions"
-                android:background="@drawable/modern_circle_dark_btn"
+                android:focusable="true"
+                android:padding="4dp"
+                android:scaleType="fitCenter"
                 app:layout_constraintBottom_toBottomOf="@id/track_title"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="@id/track_title"
-                app:srcCompat="@drawable/ic_collapse_arrow" />
+                app:srcCompat="@drawable/ic_collapse_arrow"
+                app:tint="#D1D5DB" />
 
         <FrameLayout
-                android:layout_width="match_parent"
+                android:id="@+id/options_container"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:id="@+id/options_container"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/track_title">
 
             <org.videolan.vlc.gui.view.CollapsibleLinearLayout
@@ -102,9 +82,32 @@
                 android:id="@+id/track_list"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="false"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/options_container" />
+
+        <TextView
+                android:id="@+id/empty_view"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="6dp"
+                android:gravity="center"
+                android:minHeight="44dp"
+                android:text="@string/no_track"
+                android:textAlignment="center"
+                android:textColor="#9CA3AF"
+                android:textSize="14sp"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/track_list"
+                tools:visibility="visible" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </layout>

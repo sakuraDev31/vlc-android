@@ -508,17 +508,10 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
         if (!::hudBinding.isInitialized) return
         player.service?.let { service ->
             if (service.isPausable) {
-
-                if (skipAnim) {
-                    hudBinding.playerOverlayPlay.setImageResource(if (service.isPlaying)
-                        R.drawable.ic_pause_player
-                    else
-                        R.drawable.ic_play_player)
-                } else {
-                    val drawable = if (service.isPlaying) playToPause else pauseToPlay
-                    hudBinding.playerOverlayPlay.setImageDrawable(drawable)
-                    if (service.isPlaying != wasPlaying) drawable.start()
-                }
+                hudBinding.playerOverlayPlay.setImageResource(if (service.isPlaying)
+                    R.drawable.ic_hud_pause
+                else
+                    R.drawable.ic_hud_play)
                 hudBinding.playerOverlayPlay.contentDescription = player.getString(if (service.isPlaying) R.string.pause else R.string.play)
 
                 wasPlaying = service.isPlaying
@@ -580,7 +573,8 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
                     hudBinding.playerResize,
                     hudBinding.playerOverlayAdvFunction,
                     hudBinding.playerOverlayTime,
-                    hudBinding.playerOverlayLength
+                    hudBinding.playerOverlayLength,
+                    hudRightBinding.playerOverlayBack
                 ).forEach { org.videolan.vlc.gui.helpers.SpringTouchHelper.attach(it, 0.88f, 1.5f) }
                 abRepeatAddMarker = hudBinding.abRepeatContainer.findViewById(R.id.ab_repeat_add_marker)
                 service.playlistManager.abRepeat.observe(player) { abvalues ->
@@ -667,15 +661,13 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
     fun updateSeekable(seekable: Boolean) {
         if (!::hudBinding.isInitialized) return
         hudBinding.playerOverlayRewind.isEnabled = seekable
-        hudBinding.playerOverlayRewind.setImageResource(if (seekable)
-            R.drawable.ic_player_rewind_10
-        else
-            R.drawable.ic_player_rewind_10_disabled)
+        hudBinding.playerOverlayRewind.setImageResource(R.drawable.ic_hud_rewind_10)
+        hudBinding.playerOverlayRewind.alpha = if (seekable) 1f else 0.4f
+        hudBinding.playerOverlayRewindText.alpha = if (seekable) 1f else 0.4f
         hudBinding.playerOverlayForward.isEnabled = seekable
-        hudBinding.playerOverlayForward.setImageResource(if (seekable)
-            R.drawable.ic_player_forward_10
-        else
-            R.drawable.ic_player_forward_10_disabled)
+        hudBinding.playerOverlayForward.setImageResource(R.drawable.ic_hud_forward_10)
+        hudBinding.playerOverlayForward.alpha = if (seekable) 1f else 0.4f
+        hudBinding.playerOverlayForwardText.alpha = if (seekable) 1f else 0.4f
         if (!player.isLocked)
             hudBinding.playerOverlaySeekbar.isEnabled = seekable
     }
@@ -709,6 +701,9 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
             }
         }
         if (::hudRightBinding.isInitialized){
+            hudRightBinding.playerOverlayBack.setOnClickListener {
+                if (!player.isLocked) player.onBackPressedDispatcher.onBackPressed()
+            }
             hudRightBinding.playerOverlayNavmenu.setOnClickListener(if (enabled) player else null)
             UiTools.setViewOnClickListener(hudRightBinding.videoRenderer, if (enabled) player else null)
             hudRightBinding.playbackSpeedQuickAction.setOnLongClickListener {
@@ -741,8 +736,9 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
     fun updatePausable(pausable: Boolean) {
         if (!::hudBinding.isInitialized) return
         hudBinding.playerOverlayPlay.isEnabled = pausable
+        hudBinding.playerOverlayPlay.alpha = if (pausable) 1f else 0.45f
         if (!pausable)
-            hudBinding.playerOverlayPlay.setImageResource(R.drawable.ic_play_player_disabled)
+            hudBinding.playerOverlayPlay.setImageResource(R.drawable.ic_hud_play)
     }
 
     @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR1)
@@ -767,7 +763,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
     fun updateOrientationIcon() {
         if (::hudBinding.isInitialized) {
             val drawable = if (!player.orientationMode.locked) {
-                R.drawable.ic_player_rotate
+                R.drawable.ic_hud_rotate
             } else if (player.orientationMode.orientation == ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE || player.orientationMode.orientation == ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE || player.orientationMode.orientation == ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE) {
                 R.drawable.ic_player_lock_landscape
             } else {
@@ -831,7 +827,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
 
     fun updateHudMargins() {
         //here, we override the default Android overscan
-        val overscanHorizontal = if (player.isTv) 32.dp else 8.dp
+        val overscanHorizontal = if (player.isTv) 32.dp else 14.dp
         val overscanVertical = if (player.isTv) player.resources.getDimension(R.dimen.tv_overscan_vertical).toInt() else 8.dp
         if (::hudBinding.isInitialized) {
             val largeMargin = player.resources.getDimension(R.dimen.large_margins_center)
@@ -952,7 +948,8 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
         if (show && player.isInPictureInPictureMode) return
         if (::hudBinding.isInitialized) {
             hudBinding.playerOverlayPlay.visibility = if (show) View.VISIBLE else View.INVISIBLE
-            if (seekButtons) {
+            val showSeekRow = seekButtons || player.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+            if (showSeekRow) {
                 hudBinding.playerOverlayRewind.visibility = if (show) View.VISIBLE else View.INVISIBLE
                 hudBinding.playerOverlayRewindText.text = "${Settings.videoJumpDelay}"
                 hudBinding.playerOverlayRewind.contentDescription = player.resources.getQuantityString(R.plurals.talkback_action_rewind, Settings.videoJumpDelay, Settings.videoJumpDelay)
@@ -961,6 +958,11 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
                 hudBinding.playerOverlayForwardText.text = "${Settings.videoJumpDelay}"
                 hudBinding.playerOverlayForward.contentDescription = player.resources.getQuantityString(R.plurals.talkback_action_forward, Settings.videoJumpDelay, Settings.videoJumpDelay)
                 hudBinding.playerOverlayForwardText.visibility = if (show) View.VISIBLE else View.INVISIBLE
+            } else {
+                hudBinding.playerOverlayRewind.visibility = View.GONE
+                hudBinding.playerOverlayRewindText.visibility = View.GONE
+                hudBinding.playerOverlayForward.visibility = View.GONE
+                hudBinding.playerOverlayForwardText.visibility = View.GONE
             }
             hudBinding.playerOverlayTracks.visibility = if (show) View.VISIBLE else View.INVISIBLE
             hudBinding.playerOverlayAdvFunction.visibility = if (show) View.VISIBLE else View.INVISIBLE
@@ -978,6 +980,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
             hudRightBinding.videoSecondaryDisplay.visibility = if (!show) View.GONE else if (UiTools.hasSecondaryDisplay(player.applicationContext)) View.VISIBLE else View.GONE
             hudRightBinding.videoSecondaryDisplay.contentDescription = player.resources.getString(if (secondary) R.string.video_remote_disable else R.string.video_remote_enable)
 
+            hudRightBinding.playerOverlayBack.visibility = if (show) View.VISIBLE else View.INVISIBLE
             hudRightBinding.playlistToggle.visibility = if (show && player.service?.hasPlaylist() == true) View.VISIBLE else View.GONE
             hudRightBinding.playerScreenshot.visibility = if (!player.isLocked && Settings.getInstance(player).getString(SCREENSHOT_MODE, "0") in arrayOf("1", "3")) View.VISIBLE else View.GONE
             hudRightBinding.playerOverlayNavmenu.visibility = if (player.menuIdx >= 0) View.VISIBLE else View.GONE

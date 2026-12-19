@@ -1,52 +1,33 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-  ~ *************************************************************************
-  ~  player_overlay_tracks.xml
-  ~ **************************************************************************
-  ~ Copyright © 2020 VLC authors and VideoLAN
-  ~ Author: Nicolas POMEPUY
-  ~ This program is free software; you can redistribute it and/or modify
-  ~ it under the terms of the GNU General Public License as published by
-  ~ the Free Software Foundation; either version 2 of the License, or
-  ~ (at your option) any later version.
-  ~
-  ~ This program is distributed in the hope that it will be useful,
-  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
-  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-  ~ GNU General Public License for more details.
-  ~
-  ~ You should have received a copy of the GNU General Public License
-  ~ along with this program; if not, write to the Free Software
-  ~ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
-  ~ ***************************************************************************
-  ~
-  ~
-  -->
+<?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:app="http://schemas.android.com/apk/res-auto"
         xmlns:tools="http://schemas.android.com/tools">
 
     <data>
-
         <import type="android.view.View" />
-
     </data>
 
     <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:background="@android:color/transparent">
 
         <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/player_overlay_tracks"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
+                android:background="@drawable/modern_tracks_panel_bg"
+                android:paddingStart="6dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="6dp"
+                android:paddingBottom="10dp">
 
             <include
                     android:id="@+id/audio_tracks"
                     layout="@layout/player_overlay_track_item"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    app:layout_constraintHorizontal_weight="1"
                     app:layout_constraintEnd_toStartOf="@+id/tracks_separator_2"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
@@ -55,9 +36,11 @@
                     android:id="@+id/tracks_separator_2"
                     android:layout_width="1dp"
                     android:layout_height="0dp"
-                    android:background="@color/white_transparent_10"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="8dp"
+                    android:background="#1AFFFFFF"
                     android:focusable="false"
-                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintBottom_toBottomOf="@+id/columns_bottom_barrier"
                     app:layout_constraintEnd_toStartOf="@+id/subtitle_tracks"
                     app:layout_constraintStart_toEndOf="@+id/audio_tracks"
                     app:layout_constraintTop_toTopOf="parent" />
@@ -67,29 +50,41 @@
                     layout="@layout/player_overlay_track_item"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    app:layout_constraintEnd_toStartOf="@+id/tracks_separator_3"
+                    app:layout_constraintHorizontal_weight="1"
+                    app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toEndOf="@+id/tracks_separator_2"
                     app:layout_constraintTop_toTopOf="parent" />
 
+            <androidx.constraintlayout.widget.Barrier
+                    android:id="@+id/columns_bottom_barrier"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:barrierDirection="bottom"
+                    app:constraint_referenced_ids="audio_tracks,subtitle_tracks" />
+
             <View
                     android:id="@+id/tracks_separator_3"
-                    android:layout_width="1dp"
-                    android:layout_height="0dp"
-                    android:background="@color/white_transparent_10"
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="#1AFFFFFF"
                     android:focusable="false"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/video_tracks"
-                    app:layout_constraintStart_toEndOf="@+id/subtitle_tracks"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/columns_bottom_barrier" />
 
             <include
                     android:id="@+id/video_tracks"
                     layout="@layout/player_overlay_track_item"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@+id/tracks_separator_3"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/tracks_separator_3" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
 </layout>

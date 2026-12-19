@@ -3,6 +3,8 @@ package org.videolan.vlc.gui.dialogs
 import android.app.Dialog
 import android.content.DialogInterface
 import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
@@ -90,28 +92,35 @@ abstract class VLCBottomSheetDialogFragment : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         lifecycleScope.launchWhenStarted {
             dialog?.window?.apply {
-                setLayout(resources.getDimensionPixelSize(R.dimen.default_context_width), ViewGroup.LayoutParams.MATCH_PARENT)
-                setDimAmount(0.60f)
+                val widthPx = getCustomSheetWidthPx() ?: resources.getDimensionPixelSize(R.dimen.default_context_width)
+                setLayout(widthPx, ViewGroup.LayoutParams.MATCH_PARENT)
+                setDimAmount(getSheetDimAmount())
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     isNavigationBarContrastEnforced = false
                 }
             }
             dialog?.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)?.let { sheet ->
-                val isDark = activity is VideoPlayerActivity ||
-                    (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-                sheet.background = ContextCompat.getDrawable(
-                    requireContext(),
-                    if (isDark) R.drawable.modern_popup_card_bg else R.drawable.modern_popup_card_bg_light
-                )
-                sheet.clipToOutline = true
+                if (usesCustomSheetSurface()) {
+                    sheet.background = ColorDrawable(Color.TRANSPARENT)
+                    sheet.clipToOutline = false
+                } else {
+                    val isDark = activity is VideoPlayerActivity ||
+                        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+                    sheet.background = ContextCompat.getDrawable(
+                        requireContext(),
+                        if (isDark) R.drawable.modern_popup_card_bg else R.drawable.modern_popup_card_bg_light
+                    )
+                    sheet.clipToOutline = true
+                }
                 val bsb = BottomSheetBehavior.from(sheet)
                 if (!AndroidDevices.isTv) {
                     val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
                     bsb.maxHeight = (resources.displayMetrics.heightPixels * if (isLandscape) 0.84f else 0.74f).toInt()
                     bsb.skipCollapsed = true
+                    val sideMargin = if (usesCustomSheetSurface()) 0 else 12.dp
                     sheet.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                        marginStart = 12.dp
-                        marginEnd = 12.dp
+                        marginStart = sideMargin
+                        marginEnd = sideMargin
                         bottomMargin = 14.dp
                     }
                     ViewCompat.setOnApplyWindowInsetsListener(sheet) { s, insets ->
@@ -206,6 +215,12 @@ abstract class VLCBottomSheetDialogFragment : BottomSheetDialogFragment() {
     abstract fun initialFocusedView(): View
 
     open fun allowRemote() = false
+
+    open fun usesCustomSheetSurface() = false
+
+    open fun getCustomSheetWidthPx(): Int? = null
+
+    open fun getSheetDimAmount(): Float = 0.60f
 
     companion object {
         val shouldInterceptRemote = MutableLiveData(false)

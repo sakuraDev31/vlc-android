@@ -24,6 +24,9 @@
 
 package org.videolan.vlc.gui.dialogs.adapters
 
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -32,6 +35,8 @@ import org.videolan.vlc.R
 import org.videolan.vlc.databinding.VideoTrackItemBinding
 import org.videolan.vlc.gui.helpers.MARQUEE_ACTION
 import org.videolan.vlc.gui.helpers.enableMarqueeEffect
+import org.videolan.vlc.gui.helpers.resolveVlcAccentColor
+import org.videolan.vlc.gui.helpers.resolveVlcAccentSoftColor
 import org.videolan.vlc.util.LifecycleAwareScheduler
 
 class TrackAdapter(private val tracks: Array<VlcTrack>, var selectedTrack: VlcTrack?, val trackTypePrefix:String) : RecyclerView.Adapter<TrackAdapter.ViewHolder>() {
@@ -84,6 +89,21 @@ class TrackAdapter(private val tracks: Array<VlcTrack>, var selectedTrack: VlcTr
             val context = binding.root.context
             binding.contentDescription = context.getString(R.string.talkback_track, trackTypePrefix, if (trackDescription.getId() == "-1") context.getString(R.string.disable_track) else trackDescription.getName(), if (selected) context.getString(R.string.selected) else "")
             binding.selected = selected
+            val accent = context.resolveVlcAccentColor()
+            if (selected) {
+                val density = context.resources.displayMetrics.density
+                binding.trackContainer.background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 12f * density
+                    setColor(context.resolveVlcAccentSoftColor())
+                    setStroke((1f * density).toInt().coerceAtLeast(1), accent)
+                }
+                binding.imageView11.imageTintList = ColorStateList.valueOf(accent)
+                binding.trackTitle.setTextColor(Color.parseColor("#F8FAFC"))
+            } else {
+                binding.trackContainer.setBackgroundResource(R.drawable.modern_track_row_unselected_bg)
+                binding.trackTitle.setTextColor(Color.parseColor("#9CA3AF"))
+            }
             binding.executePendingBindings()
         }
     }

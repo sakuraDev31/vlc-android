@@ -35,16 +35,32 @@
             tools:text="88:88AM" />
 
         <ImageView
+                android:id="@+id/player_overlay_back"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/modern_oval_ripple"
+                android:clickable="true"
+                android:contentDescription="@string/close"
+                android:focusable="true"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:srcCompat="@drawable/ic_hud_back" />
+
+        <ImageView
                 android:id="@+id/player_overlay_navmenu"
                 android:layout_width="38dp"
                 android:layout_height="38dp"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="6dp"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/modern_hud_circle_btn"
                 android:focusable="true"
                 android:padding="8dp"
                 android:visibility="gone"
-                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintStart_toEndOf="@+id/player_overlay_back"
                 app:layout_constraintTop_toTopOf="parent"
                 app:srcCompat="@drawable/ic_player_navmenu"
                 tools:visibility="visible" />
@@ -69,26 +85,26 @@
                 android:id="@+id/player_overlay_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="136dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="136dp"
+                android:layout_marginStart="72dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginEnd="72dp"
                 android:ellipsize="end"
-                android:fontFamily="sans-serif-light"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:maxLines="2"
                 android:paddingBottom="4dp"
-                android:shadowColor="@color/blacktransparent"
+                android:shadowColor="#B3000000"
                 android:shadowDx="0"
                 android:shadowDy="2"
-                android:shadowRadius="11"
+                android:shadowRadius="8"
                 android:textAlignment="center"
-                android:textColor="@color/white"
-                android:textSize="22sp"
+                android:textColor="#F8FAFC"
+                android:textSize="20sp"
                 app:layout_constrainedWidth="true"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                tools:text="Game of Thrones S01-E01" />
+                tools:text="Coordination Compounds One Shot JEE Main 2027 RRR Series" />
 
         <TextView
                 android:id="@+id/player_overlay_title_warning"
@@ -207,7 +223,7 @@
                         app:chipStrokeWidth="1dp"
                         app:chipCornerRadius="18dp"
                         app:chipIcon="@drawable/ic_player_lock_portrait"
-                        app:chipIconTint="#FF8800"/>
+                        app:chipIconTint="?attr/vlcAccent"/>
                 <com.google.android.material.chip.Chip
                         android:id="@+id/playback_speed_quick_action"
                         android:layout_width="wrap_content"
@@ -219,7 +235,7 @@
                         app:chipStrokeWidth="1dp"
                         app:chipCornerRadius="18dp"
                         app:chipIcon="@drawable/ic_speed"
-                        app:chipIconTint="#FF8800"
+                        app:chipIconTint="?attr/vlcAccent"
                         app:iconStartPadding="8dp"
                         tools:text="1.25x" />
 
@@ -234,7 +250,7 @@
                         app:chipStrokeWidth="1dp"
                         app:chipCornerRadius="18dp"
                         app:chipIcon="@drawable/ic_sleep"
-                        app:chipIconTint="#FF8800"
+                        app:chipIconTint="?attr/vlcAccent"
                         app:iconStartPadding="8dp"
                         tools:text="12h55AM" />
 
@@ -249,7 +265,7 @@
                         app:chipStrokeWidth="1dp"
                         app:chipCornerRadius="18dp"
                         app:chipIcon="@drawable/ic_subtitles"
-                        app:chipIconTint="#FF8800"
+                        app:chipIconTint="?attr/vlcAccent"
                         app:iconStartPadding="8dp"
                         tools:text="+3000ms" />
 
@@ -264,7 +280,7 @@
                         app:chipStrokeWidth="1dp"
                         app:chipCornerRadius="18dp"
                         app:chipIcon="@drawable/ic_player_volume"
-                        app:chipIconTint="#FF8800"
+                        app:chipIconTint="?attr/vlcAccent"
                         app:iconStartPadding="8dp"
                         tools:text="-2000ms" />
             </com.google.android.material.chip.ChipGroup>
@@ -275,7 +291,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:barrierDirection="bottom"
-                app:constraint_referenced_ids="playlist_toggle,video_renderer,player_overlay_navmenu,video_secondary_display"/>
+                app:constraint_referenced_ids="player_overlay_back,playlist_toggle,video_renderer,player_overlay_navmenu,video_secondary_display"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

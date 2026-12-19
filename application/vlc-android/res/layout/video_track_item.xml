@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout xmlns:tools="http://schemas.android.com/tools"
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:app="http://schemas.android.com/apk/res-auto"
-        xmlns:android="http://schemas.android.com/apk/res/android">
+        xmlns:tools="http://schemas.android.com/tools">
 
     <data>
-
         <import type="android.view.View" />
-
         <import type="org.videolan.vlc.gui.dialogs.adapters.VlcTrack" />
 
         <variable
@@ -21,47 +19,54 @@
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/track_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?android:attr/selectableItemBackground"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/modern_track_row_unselected_bg"
+            android:clickable="true"
             android:focusable="true"
-            android:id="@+id/track_container"
-            android:minHeight="50dp"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp">
-
+            android:foreground="@drawable/modern_ripple_12dp"
+            android:minHeight="44dp"
+            android:paddingStart="14dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="8dp">
 
         <ImageView
                 android:id="@+id/imageView11"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@+id/track_title"
-                app:layout_constraintHorizontal_bias="0.5"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
                 android:visibility="@{selected ? View.VISIBLE : View.INVISIBLE}"
+                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:srcCompat="@drawable/ic_delay_done" />
+                app:srcCompat="@drawable/ic_delay_done"
+                app:tint="?attr/vlcAccent" />
 
         <TextView
                 android:id="@+id/track_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="12dp"
                 android:contentDescription="@{contentDescription}"
-                android:text="@{track.getId().equals(`-1`) ? @string/disable_track : track.getName()}"
-                android:textColor="@{selected ? @color/white : @color/white_transparent_50}"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
                 android:singleLine="true"
+                android:text="@{track.getId().equals(`-1`) ? @string/disable_track : track.getName()}"
+                android:textColor="@{selected ? @color/white : @color/grey400}"
+                android:textSize="14sp"
                 app:ellipsizeMode="@{true}"
-                app:selected="@{selected}"
-                app:layout_constraintBottom_toBottomOf="@+id/imageView11"
+                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.5"
-                app:layout_constraintHorizontal_chainStyle="spread"
                 app:layout_constraintStart_toEndOf="@+id/imageView11"
-                app:layout_constraintTop_toTopOf="@+id/imageView11"
-                tools:text="Audio 1 {FR]" />
+                app:layout_constraintTop_toTopOf="parent"
+                app:selected="@{selected}"
+                tools:text="Track 0 - [English]" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

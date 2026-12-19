@@ -24,6 +24,8 @@
 
 package org.videolan.vlc.gui.dialogs
 
+import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -51,6 +53,7 @@ import org.videolan.vlc.getDisableTrack
 import org.videolan.vlc.gui.dialogs.adapters.TrackAdapter
 import org.videolan.vlc.gui.dialogs.adapters.VlcTrack
 import org.videolan.vlc.gui.helpers.getBitmapFromDrawable
+import org.videolan.vlc.gui.helpers.resolveVlcAccentColor
 import org.videolan.vlc.util.isTalkbackIsEnabled
 import org.videolan.vlc.isVLC4
 
@@ -64,6 +67,16 @@ class VideoTracksDialog : VLCBottomSheetDialogFragment() {
     override fun initialFocusedView(): View = binding.subtitleTracks.emptyView
 
     override fun allowRemote() = true
+
+    override fun usesCustomSheetSurface() = true
+
+    override fun getSheetDimAmount(): Float = 0.50f
+
+    override fun getCustomSheetWidthPx(): Int {
+        val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val screenWidth = resources.displayMetrics.widthPixels
+        return if (isLandscape) minOf(580.dp, screenWidth - 32.dp) else screenWidth - 24.dp
+    }
 
     lateinit var menuItemListener: (VideoTrackOption) -> Unit
     lateinit var trackSelectionListener: (String, TrackType) -> Unit
@@ -139,6 +152,15 @@ class VideoTracksDialog : VLCBottomSheetDialogFragment() {
         binding.audioTracks.trackTitle.text = getString(R.string.audio)
         binding.videoTracks.trackTitle.text = getString(R.string.video)
         binding.subtitleTracks.trackTitle.text = getString(R.string.subtitles)
+
+        val accentColor = requireContext().resolveVlcAccentColor()
+        binding.audioTracks.trackHeaderIcon.setImageResource(R.drawable.ic_hud_waveform)
+        binding.subtitleTracks.trackHeaderIcon.setImageResource(R.drawable.ic_hud_cc_badge)
+        binding.videoTracks.trackHeaderIcon.setImageResource(R.drawable.ic_video)
+        listOf(binding.audioTracks, binding.subtitleTracks, binding.videoTracks).forEach { col ->
+            col.trackHeaderIcon.imageTintList = ColorStateList.valueOf(accentColor)
+            col.trackTitle.setTextColor(accentColor)
+        }
 
         binding.audioTracks.trackList.layoutManager = LinearLayoutManager(requireActivity())
         binding.videoTracks.trackList.layoutManager = LinearLayoutManager(requireActivity())
