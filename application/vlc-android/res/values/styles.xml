@@ -29,6 +29,9 @@
         <item name="colorOnSecondary">@color/grey50</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorAccent">@color/orange800</item>
+        <item name="vlcAccent">#FF8800</item>
+        <item name="vlcAccentSoft">#2BFF8800</item>
+        <item name="vlcAccentBorder">#66FF8800</item>
         <item name="windowActionModeOverlay">true</item>
         <item name="actionModeTheme">@style/ThemeOverlay.ActionMode</item>
         <item name="actionModeStyle">@style/ActionMode</item>
@@ -124,11 +127,11 @@
 
     <style name="VLC.Tooltip" parent="Widget.MaterialComponents.Tooltip">
         <item name="android:textAppearance">@style/TextAppearance.VLC.Tooltip</item>
-        <item name="backgroundTint">@color/orange800</item>
+        <item name="backgroundTint">?attr/vlcAccent</item>
     </style>
     <style name="VLC.Tooltip.Dark" parent="Widget.MaterialComponents.Tooltip">
         <item name="android:textAppearance">@style/TextAppearance.VLC.Tooltip</item>
-        <item name="backgroundTint">@color/orange500</item>
+        <item name="backgroundTint">?attr/vlcAccent</item>
     </style>
 
     <style name="TextAppearance.VLC.Tooltip" parent="TextAppearance.Material3.BodySmall">
@@ -212,6 +215,7 @@
     <style name="Theme.VLC.Apearance.Black" parent="Theme.MaterialComponents.NoActionBar">
         <item name="toolbar_popup_style">@style/ThemeOverlay.MaterialComponents.Dark</item>
         <item name="popupMenuBackground">@drawable/modern_popup_card_bg</item>
+        <item name="android:popupBackground">@drawable/modern_popup_card_bg</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.VLC.AlertDialog.Dark</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.VLC.AlertDialog.Dark</item>
 
@@ -226,6 +230,9 @@
         <item name="colorPrimaryDark">@color/transparent</item>
         <item name="colorAccent">@color/orange600</item>
         <item name="colorSecondary">@color/orange600</item>
+        <item name="vlcAccent">#FF8800</item>
+        <item name="vlcAccentSoft">#2BFF8800</item>
+        <item name="vlcAccentBorder">#66FF8800</item>
         <item name="colorOnSecondary">@color/grey50</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorControlHighlight">#1FFFFFFF</item>
@@ -354,6 +361,7 @@
         <item name="android:listSelector">@drawable/background_item</item>
         <item name="android:divider">@color/transparent</item>
         <item name="android:dividerHeight">0dp</item>
+        <item name="android:overScrollMode">never</item>
     </style>
 
     <style name="Theme.VLC.NoTitleBar" parent="Theme.MaterialComponents.Light">
@@ -405,6 +413,9 @@
         <item name="colorPrimaryDark">@color/transparent</item>
         <item name="colorAccent">@color/orange500</item>
         <item name="colorSecondary">@color/orange500</item>
+        <item name="vlcAccent">#FF8800</item>
+        <item name="vlcAccentSoft">#2BFF8800</item>
+        <item name="vlcAccentBorder">#66FF8800</item>
         <item name="background_default_darker">@color/grey875</item>
 
         <item name="background_default">@color/grey850</item>
@@ -654,7 +665,7 @@
 
     <style name="VLCPreferenceCategoryStyle" parent="Preference.Category.Material">
         <item name="iconSpaceReserved">false</item>
-        <item name="android:textColor">@color/orange500</item>
+        <item name="android:textColor">?attr/vlcAccent</item>
     </style>
 
     <!-- Tips Apearance-->
@@ -781,6 +792,72 @@
         <item name="strokeWidth">1dp</item>
         <item name="cardCornerRadius">4dp</item>
         <item name="cardElevation">0dp</item>
+    </style>
+
+    <!-- Multi-Accent Theme Overlays -->
+    <style name="ThemeOverlay.VLC.Accent.Ember" parent="">
+        <item name="vlcAccent">#FF8800</item>
+        <item name="vlcAccentSoft">#2BFF8800</item>
+        <item name="vlcAccentBorder">#66FF8800</item>
+        <item name="colorPrimary">#FF8800</item>
+        <item name="colorAccent">#FF8800</item>
+        <item name="colorSecondary">#FF8800</item>
+        <item name="android:colorAccent">#FF8800</item>
+        <item name="audio_browser_separator">#FF8800</item>
+        <item name="bottom_navigation_focus">#2BFF8800</item>
+        <item name="primary_focus">#33FF8800</item>
+    </style>
+
+    <style name="ThemeOverlay.VLC.Accent.Cyan" parent="">
+        <item name="vlcAccent">#00D4FF</item>
+        <item name="vlcAccentSoft">#2B00D4FF</item>
+        <item name="vlcAccentBorder">#6600D4FF</item>
+        <item name="colorPrimary">#00D4FF</item>
+        <item name="colorAccent">#00D4FF</item>
+        <item name="colorSecondary">#00D4FF</item>
+        <item name="android:colorAccent">#00D4FF</item>
+        <item name="audio_browser_separator">#00D4FF</item>
+        <item name="bottom_navigation_focus">#2B00D4FF</item>
+        <item name="primary_focus">#3300D4FF</item>
+    </style>
+
+    <style name="ThemeOverlay.VLC.Accent.Violet" parent="">
+        <item name="vlcAccent">#A855F7</item>
+        <item name="vlcAccentSoft">#2BA855F7</item>
+        <item name="vlcAccentBorder">#66A855F7</item>
+        <item name="colorPrimary">#A855F7</item>
+        <item name="colorAccent">#A855F7</item>
+        <item name="colorSecondary">#A855F7</item>
+        <item name="android:colorAccent">#A855F7</item>
+        <item name="audio_browser_separator">#A855F7</item>
+        <item name="bottom_navigation_focus">#2BA855F7</item>
+        <item name="primary_focus">#33A855F7</item>
+    </style>
+
+    <style name="ThemeOverlay.VLC.Accent.Emerald" parent="">
+        <item name="vlcAccent">#10B981</item>
+        <item name="vlcAccentSoft">#2B10B981</item>
+        <item name="vlcAccentBorder">#6610B981</item>
+        <item name="colorPrimary">#10B981</item>
+        <item name="colorAccent">#10B981</item>
+        <item name="colorSecondary">#10B981</item>
+        <item name="android:colorAccent">#10B981</item>
+        <item name="audio_browser_separator">#10B981</item>
+        <item name="bottom_navigation_focus">#2B10B981</item>
+        <item name="primary_focus">#3310B981</item>
+    </style>
+
+    <style name="ThemeOverlay.VLC.Accent.Crimson" parent="">
+        <item name="vlcAccent">#F43F5E</item>
+        <item name="vlcAccentSoft">#2BF43F5E</item>
+        <item name="vlcAccentBorder">#66F43F5E</item>
+        <item name="colorPrimary">#F43F5E</item>
+        <item name="colorAccent">#F43F5E</item>
+        <item name="colorSecondary">#F43F5E</item>
+        <item name="android:colorAccent">#F43F5E</item>
+        <item name="audio_browser_separator">#F43F5E</item>
+        <item name="bottom_navigation_focus">#2BF43F5E</item>
+        <item name="primary_focus">#33F43F5E</item>
     </style>
 
 </resources>

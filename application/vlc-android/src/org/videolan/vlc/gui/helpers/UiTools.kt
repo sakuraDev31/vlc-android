@@ -31,6 +31,7 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.graphics.drawable.BitmapDrawable
@@ -45,6 +46,7 @@ import android.renderscript.RSInvalidStateException
 import android.renderscript.RenderScript
 import android.renderscript.ScriptIntrinsicBlur
 import android.text.TextUtils
+import android.util.TypedValue
 import android.view.DragEvent
 import android.view.Menu
 import android.view.MenuItem
@@ -131,6 +133,7 @@ import org.videolan.resources.ID_SPONSOR
 import org.videolan.resources.TAG_ITEM
 import org.videolan.resources.util.launchForeground
 import org.videolan.tools.BitmapCache
+import org.videolan.tools.KEY_APP_ACCENT
 import org.videolan.tools.KEY_APP_THEME
 import org.videolan.tools.KEY_INCLUDE_MISSING
 import org.videolan.tools.KEY_INCOGNITO
@@ -1063,9 +1066,34 @@ fun trackNumber(v: View, media: MediaWrapper) {
     (v as? TextView)?.text = media.trackNumberText()
 }
 
+fun resolveVlcAccentOverlay(accentKey: String?): Int = when (accentKey) {
+    "cyan" -> R.style.ThemeOverlay_VLC_Accent_Cyan
+    "violet" -> R.style.ThemeOverlay_VLC_Accent_Violet
+    "emerald" -> R.style.ThemeOverlay_VLC_Accent_Emerald
+    "crimson" -> R.style.ThemeOverlay_VLC_Accent_Crimson
+    else -> R.style.ThemeOverlay_VLC_Accent_Ember
+}
+
+fun Context.resolveVlcThemeColor(attrRes: Int, fallbackHex: String): Int {
+    val tv = TypedValue()
+    return if (theme.resolveAttribute(attrRes, tv, true)) {
+        if (tv.resourceId != 0) ContextCompat.getColor(this, tv.resourceId) else tv.data
+    } else {
+        Color.parseColor(fallbackHex)
+    }
+}
+
+fun Context.resolveVlcAccentColor(): Int = resolveVlcThemeColor(R.attr.vlcAccent, "#FF8800")
+
+fun Context.resolveVlcAccentSoftColor(): Int = resolveVlcThemeColor(R.attr.vlcAccentSoft, "#2BFF8800")
+
+fun Context.resolveVlcAccentBorderColor(): Int = resolveVlcThemeColor(R.attr.vlcAccentBorder, "#66FF8800")
+
 fun BaseActivity.applyTheme() {
+    val accentOverlay = resolveVlcAccentOverlay(settings.getString(KEY_APP_ACCENT, "ember"))
     forcedTheme()?.let {
         setTheme(it)
+        theme.applyStyle(accentOverlay, true)
         if (it == R.style.Theme_VLC_Onboarding) {
             window.setBackgroundDrawable(ContextCompat.getColor(this, R.color.onboarding_grey).toDrawable())
             WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
@@ -1080,11 +1108,13 @@ fun BaseActivity.applyTheme() {
     if (Settings.showTvUi) {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         setTheme(R.style.Theme_VLC_Black)
+        theme.applyStyle(accentOverlay, true)
         // The window may already be created with the light manifest theme (edge to edge)
         window.setBackgroundDrawable(ContextCompat.getColor(this, R.color.dark_background).toDrawable())
         return
     }
 
+    theme.applyStyle(accentOverlay, true)
     val string = settings.getString(KEY_APP_THEME, "-1")
     when (string) {
         "1" -> {

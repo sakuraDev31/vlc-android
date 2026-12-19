@@ -45,6 +45,7 @@ import androidx.preference.PreferenceGroupAdapter
 import org.videolan.resources.util.parcelable
 import org.videolan.tools.Settings
 import org.videolan.vlc.R
+import org.videolan.vlc.gui.helpers.resolveVlcAccentColor
 import org.videolan.vlc.gui.preferences.hack.MultiSelectListPreferenceDialogFragmentCompat
 import org.videolan.vlc.gui.preferences.search.PreferenceItem
 import org.videolan.vlc.gui.view.NumberPickerPreference
@@ -171,7 +172,7 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
                         }
                         child.alpha = 1f
                         child.setPadding((6 * density).toInt(), (8 * density).toInt(), (6 * density).toInt(), (2 * density).toInt())
-                        child.findViewById<TextView>(android.R.id.title)?.setTextColor(Color.parseColor("#FF8800"))
+                        child.findViewById<TextView>(android.R.id.title)?.setTextColor(requireContext().resolveVlcAccentColor())
                     } else if (child.findViewById<View>(android.R.id.title) != null) {
                         val prevIsItem = pos > 0 && !isCategoryAt(prefAdapter, pos - 1)
                         val nextIsItem = prefAdapter != null && (pos + 1 < prefAdapter.itemCount) && !isCategoryAt(prefAdapter, pos + 1)

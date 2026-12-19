@@ -98,6 +98,9 @@
 
 
     <attr name="advanced_options_bg" format="reference"/>
+    <attr name="vlcAccent" format="color" />
+    <attr name="vlcAccentSoft" format="color" />
+    <attr name="vlcAccentBorder" format="color" />
 
     <declare-styleable name="MiniVisualizer">
         <attr name="bar_color" format="reference"/>

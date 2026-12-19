@@ -1541,4 +1541,11 @@
     <string name="diagnostics_watch_leaks">Memory Leak Watcher</string>
     <string name="diagnostics_auto_logcat">Snapshot PID Logcat on Crash</string>
     <string name="diagnostics_empty_state">No entries in this view yet.</string>
+    <string name="app_accent_title">App Accent</string>
+    <string name="app_accent_summary">Choose highlight color across controls, navigation, and badges</string>
+    <string name="app_accent_ember">VLC Ember</string>
+    <string name="app_accent_cyan">Frost Cyan</string>
+    <string name="app_accent_violet">Neon Violet</string>
+    <string name="app_accent_emerald">Emerald Pulse</string>
+    <string name="app_accent_crimson">Crimson Studio</string>
 </resources>

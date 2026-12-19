@@ -1,5 +1,6 @@
 package org.videolan.vlc.gui.video
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -7,6 +8,7 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import org.videolan.medialibrary.Tools
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
@@ -15,6 +17,7 @@ import org.videolan.vlc.R
 import org.videolan.vlc.gui.helpers.SpringTouchHelper
 import org.videolan.vlc.gui.helpers.UiTools
 import org.videolan.vlc.gui.helpers.loadImage
+import org.videolan.vlc.gui.helpers.resolveVlcAccentColor
 import org.videolan.vlc.util.generateResolutionClass
 
 /**
@@ -126,6 +129,7 @@ class HomeHeaderAdapter(
 
         fun bind(s: HeroState) {
             val ctx = itemView.context
+            ViewCompat.setBackgroundTintList(heroPlayContainer, ColorStateList.valueOf(ctx.resolveVlcAccentColor()))
             mediaCount.text = ctx.getString(R.string.home_items_count, s.mediaCount)
             sortBtn.text = "${s.sortLabel} ▾"
             viewToggle.setImageResource(if (s.isListMode) R.drawable.ic_view_grid else R.drawable.ic_view_list)

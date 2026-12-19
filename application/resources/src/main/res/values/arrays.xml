@@ -751,4 +751,20 @@
         <item>@string/report_a_crash</item>
     </string-array>
 
+    <string-array name="app_accent_entries">
+        <item>@string/app_accent_ember</item>
+        <item>@string/app_accent_cyan</item>
+        <item>@string/app_accent_violet</item>
+        <item>@string/app_accent_emerald</item>
+        <item>@string/app_accent_crimson</item>
+    </string-array>
+
+    <string-array name="app_accent_values" translatable="false">
+        <item>ember</item>
+        <item>cyan</item>
+        <item>violet</item>
+        <item>emerald</item>
+        <item>crimson</item>
+    </string-array>
+
 </resources>

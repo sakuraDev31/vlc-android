@@ -56,11 +56,12 @@
             android:tint="@color/grey50"
             android:visibility="invisible"
             app:borderWidth="0dp"
+            app:backgroundTint="?attr/vlcAccent"
             app:layout_anchor="@+id/navigation"
             app:layout_anchorGravity="top|end"
             android:layout_gravity="top|end"
             app:layout_behavior="org.videolan.vlc.gui.helpers.FloatingActionButtonBehavior"
-            app:rippleColor="@color/orange50" />
+            app:rippleColor="#33FFFFFF" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/navigation"

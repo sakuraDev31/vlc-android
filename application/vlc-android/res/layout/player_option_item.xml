@@ -13,24 +13,25 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/modern_ripple_12dp"
-        android:clipToOutline="true"
+        android:clickable="true"
         android:focusable="true"
-        android:minHeight="44dp"
-        android:paddingStart="10dp"
-        android:paddingTop="10dp"
-        android:paddingEnd="10dp"
-        android:paddingBottom="10dp">
+        android:minHeight="48dp"
+        android:paddingStart="12dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="12dp">
 
         <ImageView
             android:id="@+id/option_icon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:layout_marginEnd="14dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/option_title"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:tint="#DCE1EC" />
+            app:tint="#CBD5E1" />
 
         <TextView
             android:id="@+id/option_title"
@@ -39,8 +40,8 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@{option.title}"
-            android:textColor="#F2F4F8"
-            android:textSize="14sp"
+            android:textColor="#F1F5F9"
+            android:textSize="14.5sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/option_icon"

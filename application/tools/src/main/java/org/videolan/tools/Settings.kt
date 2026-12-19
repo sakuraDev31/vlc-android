@@ -346,6 +346,7 @@ const val KEY_SUBTITLE_PREFERRED_LANGUAGE = "subtitle_preferred_language"
 //UI
 const val KEY_SET_LOCALE = "set_locale"
 const val KEY_INCLUDE_MISSING = "include_missing"
+const val KEY_APP_ACCENT = "app_accent"
 
 //files
 const val BROWSER_SHOW_HIDDEN_FILES = "browser_show_hidden_files"

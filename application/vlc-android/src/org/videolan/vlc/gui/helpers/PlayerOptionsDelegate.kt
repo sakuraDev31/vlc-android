@@ -7,6 +7,7 @@ import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.drawable.GradientDrawable
 import android.support.v4.media.session.PlaybackStateCompat
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -488,9 +489,21 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
 
     private fun applyTileState(tile: View?, iconId: Int, textId: Int, active: Boolean) {
         tile ?: return
-        tile.setBackgroundResource(if (active) R.drawable.modern_quick_tile_active_bg else R.drawable.modern_quick_tile_bg)
-        val tintColor = Color.parseColor(if (active) "#FF8800" else "#EEF1F6")
-        val textColor = Color.parseColor(if (active) "#FFB060" else "#DDE3EF")
+        if (active) {
+            val density = activity.resources.displayMetrics.density
+            val activeBg = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 12f * density
+                setColor(activity.resolveVlcAccentSoftColor())
+                setStroke((1f * density).toInt().coerceAtLeast(1), activity.resolveVlcAccentBorderColor())
+            }
+            tile.background = activeBg
+        } else {
+            tile.setBackgroundResource(R.drawable.modern_quick_tile_bg)
+        }
+        val accentColor = activity.resolveVlcAccentColor()
+        val tintColor = if (active) accentColor else Color.parseColor("#EEF1F6")
+        val textColor = if (active) accentColor else Color.parseColor("#DDE3EF")
         tile.findViewById<ImageView>(iconId)?.imageTintList = ColorStateList.valueOf(tintColor)
         tile.findViewById<TextView>(textId)?.setTextColor(textColor)
     }
@@ -579,6 +592,10 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val option = dataset[position]
             holder.binding.option = option
+            holder.binding.optionTitle.text = option.title
+            holder.binding.optionIcon.setImageResource(option.icon)
+            holder.binding.optionIcon.imageTintList = ColorStateList.valueOf(Color.parseColor("#CBD5E1"))
+            holder.binding.executePendingBindings()
             when (option.id) {
                 ID_ABREPEAT -> abrBinding = holder.binding
                 ID_PASSTHROUGH -> ptBinding = holder.binding
@@ -586,7 +603,6 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
                 ID_SHUFFLE -> initShuffle(holder.binding)
                 ID_SLEEP -> sleepBinding = holder.binding
             }
-            holder.binding.optionIcon.setImageResource(option.icon)
         }
 
         inner class ViewHolder(val binding: PlayerOptionItemBinding) : RecyclerView.ViewHolder(binding.root) {

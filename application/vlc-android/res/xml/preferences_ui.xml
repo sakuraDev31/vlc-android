@@ -13,6 +13,14 @@
             android:entries="@array/daynight_mode_entries"
             android:entryValues="@array/daynight_mode_values"/>
 
+    <ListPreference
+            android:defaultValue="ember"
+            android:key="app_accent"
+            android:title="@string/app_accent_title"
+            android:summary="%s"
+            android:entries="@array/app_accent_entries"
+            android:entryValues="@array/app_accent_values"/>
+
     <CheckBoxPreference
             app:singleLineTitle="false"
             android:key="tv_ui"
