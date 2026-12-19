@@ -28,14 +28,19 @@ import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
 import android.util.Log
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.EditTextPreference
 import androidx.preference.ListPreference
 import androidx.preference.Preference
+import androidx.preference.SeekBarPreference
 import androidx.preference.TwoStatePreference
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.videolan.resources.FrostSoulXManager
 import org.videolan.resources.VLCInstance
 import org.videolan.tools.KEY_AUDIO_DIGITAL_OUTPUT
 import org.videolan.tools.KEY_AUDIO_PREFERRED_LANGUAGE
@@ -49,6 +54,10 @@ import org.videolan.tools.KEY_FROSTSOULX_ATMOS_ENABLE
 import org.videolan.tools.KEY_FROSTSOULX_ATMOS_HEADTRACK
 import org.videolan.tools.KEY_FROSTSOULX_ATMOS_LFE_GAIN
 import org.videolan.tools.KEY_FROSTSOULX_ATMOS_ORDER
+import org.videolan.tools.KEY_FROSTSOULX_CUSTOM_IR_NAME
+import org.videolan.tools.KEY_FROSTSOULX_CUSTOM_IR_PATH
+import org.videolan.tools.KEY_FROSTSOULX_IR_WET
+import org.videolan.tools.KEY_FROSTSOULX_SOUNDSCAPE
 import org.videolan.tools.LocaleUtils
 import org.videolan.tools.LocaleUtils.getLocales
 import org.videolan.tools.Settings
@@ -73,6 +82,22 @@ class PreferencesAudio : BasePreferenceFragment(), SharedPreferences.OnSharedPre
 
     private lateinit var preferredAudioTrack: ListPreference
 
+    private val customIrPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                FrostSoulXManager.importCustomIrWav(requireContext(), uri)
+            }
+            result.onSuccess { fileName ->
+                findPreference<Preference>("frostsoulx-import-ir")?.summary = "Imported: $fileName"
+                findPreference<ListPreference>(KEY_FROSTSOULX_SOUNDSCAPE)?.value = FrostSoulXManager.SOUNDSCAPE_CUSTOM
+                activity?.let { UiTools.snacker(it, "Imported IR: $fileName") }
+            }.onFailure { err ->
+                activity?.let { UiTools.snacker(it, err.message ?: "Invalid WAV IR file") }
+            }
+        }
+    }
+
     override fun getXml() = R.xml.preferences_audio
 
     override fun getTitleId() = R.string.audio_prefs_category
@@ -90,7 +115,22 @@ class PreferencesAudio : BasePreferenceFragment(), SharedPreferences.OnSharedPre
         }
         preferredAudioTrack = findPreference(KEY_AUDIO_PREFERRED_LANGUAGE)!!
         updatePreferredAudioTrack()
+        updateFrostSoulXSummaries()
         prepareLocaleList()
+    }
+
+    private fun updateFrostSoulXSummaries() {
+        val prefs = preferenceManager.sharedPreferences ?: return
+        val customName = prefs.getString(KEY_FROSTSOULX_CUSTOM_IR_NAME, null)
+        val customPath = prefs.getString(KEY_FROSTSOULX_CUSTOM_IR_PATH, null)
+        val importPref = findPreference<Preference>("frostsoulx-import-ir")
+        if (!customName.isNullOrBlank() && !customPath.isNullOrBlank()) {
+            importPref?.summary = "Imported: $customName"
+        } else {
+            importPref?.summary = getString(R.string.frostsoulx_import_ir_summary)
+        }
+        val wetPct = prefs.getInt(KEY_FROSTSOULX_IR_WET, 25).coerceIn(0, 60)
+        findPreference<SeekBarPreference>(KEY_FROSTSOULX_IR_WET)?.summary = "Blend level: $wetPct% (0%–60%)"
     }
 
     private fun updatePreferredAudioTrack() {
@@ -128,6 +168,10 @@ class PreferencesAudio : BasePreferenceFragment(), SharedPreferences.OnSharedPre
                 filePickerIntent.putExtra(KEY_PICKER_TYPE, PickerType.SOUNDFONT.ordinal)
                 startActivityForResult(filePickerIntent, FILE_PICKER_RESULT_CODE)
             }
+            "frostsoulx-import-ir" -> {
+                customIrPicker.launch(arrayOf("audio/wav", "audio/x-wav", "application/octet-stream"))
+                return true
+            }
         }
         return super.onPreferenceTreeClick(preference)
     }
@@ -153,7 +197,14 @@ class PreferencesAudio : BasePreferenceFragment(), SharedPreferences.OnSharedPre
             KEY_AUDIO_DIGITAL_OUTPUT -> updatePassThroughSummary()
             KEY_AUDIO_PREFERRED_LANGUAGE -> updatePreferredAudioTrack()
             KEY_AUDIO_REPLAY_GAIN_ENABLE, KEY_AUDIO_REPLAY_GAIN_MODE, KEY_AUDIO_REPLAY_GAIN_PEAK_PROTECTION,
-            KEY_FROSTSOULX_ATMOS_ENABLE, KEY_FROSTSOULX_ATMOS_ORDER, KEY_FROSTSOULX_ATMOS_HEADTRACK -> lifecycleScope.launch { restartLibVLC(key) }
+            KEY_FROSTSOULX_ATMOS_ENABLE, KEY_FROSTSOULX_ATMOS_ORDER -> {
+                FrostSoulXManager.writeLiveConfig(requireContext(), sharedPreferences)
+                lifecycleScope.launch { restartLibVLC(key) }
+            }
+            KEY_FROSTSOULX_SOUNDSCAPE, KEY_FROSTSOULX_IR_WET, KEY_FROSTSOULX_ATMOS_HEADTRACK -> {
+                updateFrostSoulXSummaries()
+                FrostSoulXManager.writeLiveConfig(requireContext(), sharedPreferences)
+            }
             KEY_AUDIO_REPLAY_GAIN_DEFAULT, KEY_AUDIO_REPLAY_GAIN_PREAMP, KEY_FROSTSOULX_ATMOS_LFE_GAIN -> {
                 val defValue = when (key) {
                     KEY_AUDIO_REPLAY_GAIN_DEFAULT -> "-7.0"
@@ -175,6 +226,8 @@ class PreferencesAudio : BasePreferenceFragment(), SharedPreferences.OnSharedPre
                             putString(key, fmtValue)
                             findPreference<EditTextPreference>(key)?.let { it.text = fmtValue }
                         }
+                    } else if (key == KEY_FROSTSOULX_ATMOS_LFE_GAIN) {
+                        FrostSoulXManager.writeLiveConfig(requireContext(), sharedPreferences)
                     } else lifecycleScope.launch { restartLibVLC(key) }
                 }
             }

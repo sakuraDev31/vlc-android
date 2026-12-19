@@ -30,11 +30,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.resources.AndroidDevices
+import org.videolan.resources.FrostSoulXManager
 import org.videolan.resources.VLCInstance
 import org.videolan.resources.VLCOptions
 import org.videolan.tools.AppScope
 import org.videolan.tools.KEY_AOUT
 import org.videolan.tools.KEY_FROSTSOULX_ATMOS_ENABLE
+import org.videolan.tools.KEY_FROSTSOULX_CUSTOM_IR_PATH
+import org.videolan.tools.KEY_FROSTSOULX_SOUNDSCAPE
 import org.videolan.tools.Settings
 import org.videolan.vlc.PlaybackService
 import org.videolan.vlc.R
@@ -462,12 +465,23 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
 
     private fun updateQuickTiles() {
         val atmosOn = settings.getBoolean(KEY_FROSTSOULX_ATMOS_ENABLE, false)
+        val soundscape = FrostSoulXManager.getSoundscape(settings)
         val speedActive = service.rate != 1f
         val sleepActive = PlaybackService.playerSleepTime.value != null
         val locked = (activity as? VideoPlayerActivity)?.isLocked == true
 
         applyTileState(quickLockTile, R.id.quick_tile_lock_icon, R.id.quick_tile_lock_text, locked)
         applyTileState(quickAtmosTile, R.id.quick_tile_atmos_icon, R.id.quick_tile_atmos_text, atmosOn)
+        quickAtmosTile?.findViewById<TextView>(R.id.quick_tile_atmos_text)?.text = if (!atmosOn) {
+            "FrostSoulX Off"
+        } else {
+            when (soundscape) {
+                FrostSoulXManager.SOUNDSCAPE_CINEMA -> "3D · Cinema"
+                FrostSoulXManager.SOUNDSCAPE_HOME -> "3D · Home"
+                FrostSoulXManager.SOUNDSCAPE_CUSTOM -> "3D · Custom"
+                else -> "3D · Direct"
+            }
+        }
         applyTileState(quickSpeedTile, R.id.quick_tile_speed_icon, R.id.quick_tile_speed_text, speedActive)
         applyTileState(quickSleepTile, R.id.quick_tile_sleep_icon, R.id.quick_tile_sleep_text, sleepActive)
     }
@@ -482,21 +496,54 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
     }
 
     private fun toggleFrostSoulXAtmos() {
-        val next = !settings.getBoolean(KEY_FROSTSOULX_ATMOS_ENABLE, false)
-        settings.edit { putBoolean(KEY_FROSTSOULX_ATMOS_ENABLE, next) }
+        val wasEnabled = settings.getBoolean(KEY_FROSTSOULX_ATMOS_ENABLE, false)
+        val current = FrostSoulXManager.getSoundscape(settings)
+        val hasCustomIr = !settings.getString(KEY_FROSTSOULX_CUSTOM_IR_PATH, null).isNullOrBlank() &&
+            java.io.File(settings.getString(KEY_FROSTSOULX_CUSTOM_IR_PATH, "") ?: "").isFile
+
+        val cycle = buildList {
+            add(FrostSoulXManager.SOUNDSCAPE_OFF)
+            add(FrostSoulXManager.SOUNDSCAPE_CINEMA)
+            add(FrostSoulXManager.SOUNDSCAPE_HOME)
+            if (hasCustomIr) add(FrostSoulXManager.SOUNDSCAPE_CUSTOM)
+        }
+
+        val next = if (!wasEnabled) {
+            FrostSoulXManager.SOUNDSCAPE_CINEMA
+        } else {
+            val idx = cycle.indexOf(current).coerceAtLeast(0)
+            cycle[(idx + 1) % cycle.size]
+        }
+
+        settings.edit {
+            putBoolean(KEY_FROSTSOULX_ATMOS_ENABLE, true)
+            putString(KEY_FROSTSOULX_SOUNDSCAPE, next)
+        }
+        FrostSoulXManager.writeLiveConfig(activity, settings)
         updateQuickTiles()
-        activity.lifecycleScope.launch {
-            try {
-                VLCInstance.restart()
-                restartMediaPlayer()
-                toast.setText(if (next) "FrostSoulX 3D Audio enabled" else "FrostSoulX 3D Audio disabled")
-                toast.show()
-            } catch (e: Exception) {
-                settings.edit { putBoolean(KEY_FROSTSOULX_ATMOS_ENABLE, !next) }
-                updateQuickTiles()
-                toast.setText("FrostSoulX 3D restart failed")
-                toast.show()
+
+        // If filter wasn't attached yet, restart LibVLC once; otherwise hot-reload is live via config file.
+        if (!wasEnabled) {
+            activity.lifecycleScope.launch {
+                try {
+                    VLCInstance.restart()
+                    restartMediaPlayer()
+                    toast.setText("FrostSoulX 3D: ${FrostSoulXManager.soundscapeLabel(next)}")
+                    toast.show()
+                } catch (e: Exception) {
+                    settings.edit {
+                        putBoolean(KEY_FROSTSOULX_ATMOS_ENABLE, false)
+                        putString(KEY_FROSTSOULX_SOUNDSCAPE, FrostSoulXManager.SOUNDSCAPE_OFF)
+                    }
+                    FrostSoulXManager.writeLiveConfig(activity, settings)
+                    updateQuickTiles()
+                    toast.setText("FrostSoulX 3D failed to start")
+                    toast.show()
+                }
             }
+        } else {
+            toast.setText("Soundscape: ${FrostSoulXManager.soundscapeLabel(next)}")
+            toast.show()
         }
     }
 

@@ -556,6 +556,18 @@
         <item>2</item>
         <item>3</item>
     </string-array>
+    <string-array name="frostsoulx_soundscape_entries">
+        <item>@string/frostsoulx_soundscape_off</item>
+        <item>@string/frostsoulx_soundscape_cinema</item>
+        <item>@string/frostsoulx_soundscape_home</item>
+        <item>@string/frostsoulx_soundscape_custom</item>
+    </string-array>
+    <string-array name="frostsoulx_soundscape_values" translatable="false">
+        <item>off</item>
+        <item>cinema</item>
+        <item>home</item>
+        <item>custom</item>
+    </string-array>
 
     <string-array name="aouts_complete">
         <item>@string/aout_aaudio</item>

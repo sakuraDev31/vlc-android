@@ -537,6 +537,16 @@
     <string name="frostsoulx_lfe_gain_summary">Direct low-pass sub-bass mix level (0.0 to 2.0)</string>
     <string name="frostsoulx_headtrack">Head tracking</string>
     <string name="frostsoulx_headtrack_summary">Rotate sound field with player viewpoint updates</string>
+    <string name="frostsoulx_soundscape">Soundscape</string>
+    <string name="frostsoulx_soundscape_summary">Parallel room ambience blended with crisp dry spatial audio</string>
+    <string name="frostsoulx_soundscape_off">Off</string>
+    <string name="frostsoulx_soundscape_cinema">Cinema Hall</string>
+    <string name="frostsoulx_soundscape_home">Home Hall</string>
+    <string name="frostsoulx_soundscape_custom">Custom IR</string>
+    <string name="frostsoulx_import_ir">Import custom IR (.wav)</string>
+    <string name="frostsoulx_import_ir_summary">Select a mono, stereo, or true-stereo PCM/float .wav impulse response (max 4s)</string>
+    <string name="frostsoulx_ir_wet">Room ambience (Wet mix)</string>
+    <string name="frostsoulx_ir_wet_summary">Parallel soundscape send level (0% to 60%, default 25%)</string>
     <string name="aout">Audio output</string>
     <string name="aout_summary">Change the method that VLC uses to output audio</string>
     <string name="aout_aaudio" translatable="false">AAudio</string>

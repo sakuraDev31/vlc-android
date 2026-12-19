@@ -124,10 +124,32 @@
             android:dependency="frostsoulx-atmos-enable"/>
         <SwitchPreferenceCompat
             app:singleLineTitle="false"
-            android:defaultValue="true"
+            android:defaultValue="false"
             android:key="frostsoulx-headtrack"
             android:summary="@string/frostsoulx_headtrack_summary"
             android:title="@string/frostsoulx_headtrack"
+            android:dependency="frostsoulx-atmos-enable"/>
+        <ListPreference
+            android:defaultValue="off"
+            android:entries="@array/frostsoulx_soundscape_entries"
+            android:entryValues="@array/frostsoulx_soundscape_values"
+            android:key="frostsoulx-soundscape"
+            android:summary="%s"
+            android:title="@string/frostsoulx_soundscape"
+            android:dependency="frostsoulx-atmos-enable"/>
+        <Preference
+            android:key="frostsoulx-import-ir"
+            android:summary="@string/frostsoulx_import_ir_summary"
+            android:title="@string/frostsoulx_import_ir"
+            android:dependency="frostsoulx-atmos-enable"/>
+        <SeekBarPreference
+            android:defaultValue="25"
+            android:key="frostsoulx-ir-wet"
+            android:max="60"
+            app:min="0"
+            app:showSeekBarValue="true"
+            android:summary="@string/frostsoulx_ir_wet_summary"
+            android:title="@string/frostsoulx_ir_wet"
             android:dependency="frostsoulx-atmos-enable"/>
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/advanced_prefs_category">

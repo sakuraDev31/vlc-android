@@ -44,6 +44,8 @@ import org.videolan.tools.KEY_FROSTSOULX_ATMOS_ENABLE
 import org.videolan.tools.KEY_FROSTSOULX_ATMOS_HEADTRACK
 import org.videolan.tools.KEY_FROSTSOULX_ATMOS_LFE_GAIN
 import org.videolan.tools.KEY_FROSTSOULX_ATMOS_ORDER
+import org.videolan.tools.KEY_FROSTSOULX_IR_WET
+import org.videolan.tools.KEY_FROSTSOULX_SOUNDSCAPE
 import org.videolan.tools.KEY_CASTING_AUDIO_ONLY
 import org.videolan.tools.KEY_CASTING_PASSTHROUGH
 import org.videolan.tools.KEY_CASTING_QUALITY
@@ -240,16 +242,32 @@ object VLCOptions {
                     options.add("--no-audio-replay-gain-peak-protection")
             }
             if (pref.getBoolean(KEY_FROSTSOULX_ATMOS_ENABLE, false)) {
+                FrostSoulXManager.ensureBundledIrsExtracted(context)
+                FrostSoulXManager.writeLiveConfig(context, pref)
                 val order = pref.getString(KEY_FROSTSOULX_ATMOS_ORDER, "2")?.toIntOrNull()?.coerceIn(1, 3) ?: 2
                 val lfeGain = pref.getString(KEY_FROSTSOULX_ATMOS_LFE_GAIN, "0.707")?.replace(',', '.')?.toFloatOrNull()?.coerceIn(0f, 2f) ?: 0.707f
+                val headTrack = pref.getBoolean(KEY_FROSTSOULX_ATMOS_HEADTRACK, false)
+                val soundscape = FrostSoulXManager.getSoundscape(pref)
+                val irPath = FrostSoulXManager.resolveActiveIrPath(context, pref, soundscape)
+                val irWet = FrostSoulXManager.getWetMixFloat(pref)
+                val cfgPath = FrostSoulXManager.liveConfigFile(context).absolutePath
+
                 options.add("--audio-filter=frostsoulx_atmos")
                 options.add("--frostsoulx-order=$order")
                 options.add("--frostsoulx-lfe-gain=${String.format(java.util.Locale.ENGLISH, "%.4f", lfeGain)}")
-                if (pref.getBoolean(KEY_FROSTSOULX_ATMOS_HEADTRACK, true))
+                if (headTrack)
                     options.add("--frostsoulx-headtrack")
                 else
                     options.add("--no-frostsoulx-headtrack")
-                AppDiagnostics.logEvent("AUDIO", "FrostSoulX Atmos enabled", "order=$order lfeGain=$lfeGain headtrack=${pref.getBoolean(KEY_FROSTSOULX_ATMOS_HEADTRACK, true)}")
+                options.add("--frostsoulx-soundscape=$soundscape")
+                options.add("--frostsoulx-ir-path=$irPath")
+                options.add("--frostsoulx-ir-wet=${String.format(java.util.Locale.ENGLISH, "%.4f", irWet)}")
+                options.add("--frostsoulx-config-path=$cfgPath")
+                AppDiagnostics.logEvent(
+                    "AUDIO",
+                    "FrostSoulX Atmos enabled",
+                    "order=$order lfeGain=$lfeGain headtrack=$headTrack soundscape=$soundscape wet=$irWet"
+                )
             }
             val soundFontFile = getSoundFontFile(context)
             if (soundFontFile.exists()) {

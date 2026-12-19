@@ -419,6 +419,10 @@ const val KEY_FROSTSOULX_ATMOS_ENABLE = "frostsoulx-atmos-enable"
 const val KEY_FROSTSOULX_ATMOS_ORDER = "frostsoulx-order"
 const val KEY_FROSTSOULX_ATMOS_LFE_GAIN = "frostsoulx-lfe-gain"
 const val KEY_FROSTSOULX_ATMOS_HEADTRACK = "frostsoulx-headtrack"
+const val KEY_FROSTSOULX_SOUNDSCAPE = "frostsoulx-soundscape"
+const val KEY_FROSTSOULX_IR_WET = "frostsoulx-ir-wet"
+const val KEY_FROSTSOULX_CUSTOM_IR_PATH = "frostsoulx-custom-ir-path"
+const val KEY_FROSTSOULX_CUSTOM_IR_NAME = "frostsoulx-custom-ir-name"
 const val KEY_PREFERRED_RESOLUTION = "preferred_resolution"
 
 //Auto
