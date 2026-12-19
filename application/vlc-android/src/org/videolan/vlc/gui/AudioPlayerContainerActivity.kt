@@ -752,7 +752,10 @@ open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, Sched
             }
         }
         MediaParsingService.progress.observe(this) { scanProgress ->
-            if (scanProgress == null || !Medialibrary.getInstance().isWorking) {
+            val finishedOrInvalid = scanProgress == null ||
+                !Medialibrary.getInstance().isWorking ||
+                (!scanProgress.inDiscovery && (scanProgress.parsing >= 100f || scanProgress.progressText.contains("-1/-1")))
+            if (finishedOrInvalid) {
                 updateProgressVisibility(false)
                 return@observe
             }

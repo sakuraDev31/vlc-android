@@ -168,31 +168,33 @@
             <LinearLayout
                 android:id="@+id/home_hero_controls"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="52dp"
                 android:layout_marginEnd="12dp"
                 android:layout_marginBottom="10dp"
                 android:background="@drawable/modern_transport_pill_bg"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
                 app:layout_constraintBottom_toTopOf="@id/home_hero_progress"
                 app:layout_constraintEnd_toEndOf="parent">
 
                 <ImageButton
                     android:id="@+id/home_hero_prev"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/modern_oval_ripple"
                     android:contentDescription="@string/previous"
-                    android:padding="5dp"
+                    android:padding="7dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_player_previous"
-                    app:tint="#FFFFFF" />
+                    app:tint="#EEF1F6" />
 
                 <FrameLayout
                     android:id="@+id/home_hero_play_container"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:layout_marginStart="2dp"
                     android:layout_marginEnd="2dp"
                     android:background="@drawable/modern_orange_circle_btn"
@@ -209,7 +211,7 @@
                         android:background="@android:color/transparent"
                         android:elevation="0dp"
                         android:importantForAccessibility="no"
-                        android:padding="6dp"
+                        android:padding="10dp"
                         android:scaleType="fitCenter"
                         android:stateListAnimator="@null"
                         app:srcCompat="@drawable/ic_play_player"
@@ -218,33 +220,39 @@
 
                 <ImageButton
                     android:id="@+id/home_hero_next"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/modern_oval_ripple"
                     android:contentDescription="@string/next"
-                    android:padding="5dp"
+                    android:padding="7dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_player_next"
-                    app:tint="#FFFFFF" />
+                    app:tint="#EEF1F6" />
 
                 <ImageButton
                     android:id="@+id/home_hero_audio"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/modern_oval_ripple"
                     android:contentDescription="@string/audio"
-                    android:padding="5dp"
+                    android:padding="7dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_home_volume"
-                    app:tint="#FFFFFF" />
+                    app:tint="#EEF1F6" />
 
                 <ImageButton
                     android:id="@+id/home_hero_cast"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/modern_oval_ripple"
                     android:contentDescription="@string/cast_option_title"
-                    android:padding="5dp"
+                    android:padding="7dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_player_renderer"
-                    app:tint="#FFFFFF" />
+                    app:tint="#EEF1F6" />
             </LinearLayout>
 
             <TextView

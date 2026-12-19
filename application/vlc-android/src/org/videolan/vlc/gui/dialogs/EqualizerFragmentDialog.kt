@@ -335,7 +335,7 @@ class EqualizerFragmentDialog : VLCBottomSheetDialogFragment(), Slider.OnChangeL
 
             binding.equalizerBands.addView(bar)
 
-            val params = LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT, 1f)
+            val params = LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 1f)
             bar.layoutParams = params
             eqBandsViews.add(bar)
             bar.setSliderId(View.generateViewId())

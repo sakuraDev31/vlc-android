@@ -457,7 +457,7 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
 
         // Select between grid or list
         binding.videoGrid.removeItemDecoration(gridItemDecoration!!)
-        val extraBottom = if (hasHomeHeader) 88.dp + ((activity as? org.videolan.vlc.gui.AudioPlayerContainerActivity)?.bottomInset ?: 0) else 4.dp
+        val extraBottom = if (hasHomeHeader) 104.dp + ((activity as? org.videolan.vlc.gui.AudioPlayerContainerActivity)?.bottomInset ?: 0) else 4.dp
         if (!listMode) {
             val thumbnailWidth = res.getDimensionPixelSize(R.dimen.grid_card_thumb_width)
             val margin = binding.videoGrid.paddingStart + binding.videoGrid.paddingEnd
@@ -645,7 +645,11 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
     }
 
     override fun setFabPlayVisibility(enable: Boolean) {
-        super.setFabPlayVisibility(!viewModel.isEmpty() && enable)
+        if (hasHomeHeader) {
+            super.setFabPlayVisibility(false)
+        } else {
+            super.setFabPlayVisibility(!viewModel.isEmpty() && enable)
+        }
     }
 
     override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {

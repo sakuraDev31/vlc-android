@@ -46,7 +46,11 @@
             android:layout_height="match_parent">
     <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:paddingBottom="18dp"
+            android:scrollbars="vertical">
 
         <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/equalizer_container"
@@ -186,7 +190,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginEnd="8dp"
-                                android:background="?attr/actionBarItemBackground"
+                                android:background="@drawable/modern_oval_ripple"
                                 android:clickable="true"
                                 android:contentDescription="@string/edit_eq_preset"
                                 android:focusable="true"
@@ -205,7 +209,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginEnd="8dp"
-                                android:background="?attr/actionBarItemBackground"
+                                android:background="@drawable/modern_oval_ripple"
                                 android:clickable="true"
                                 android:contentDescription="@string/reset"
                                 android:focusable="true"
@@ -224,7 +228,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginEnd="8dp"
-                                android:background="?attr/actionBarItemBackground"
+                                android:background="@drawable/modern_oval_ripple"
                                 android:clickable="true"
                                 android:contentDescription="@string/save"
                                 android:focusable="true"
@@ -303,25 +307,36 @@
                             app:layout_constraintTop_toBottomOf="@+id/linearLayout8"
                             app:tickVisible="false" />
 
-                    <LinearLayout
-                            android:id="@+id/equalizer_bands"
+                    <HorizontalScrollView
+                            android:id="@+id/equalizer_bands_scroll"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
-                            android:nextFocusLeft="@id/equalizer_preamp"
-                            android:nextFocusRight="@id/snapBands"
-                            android:nextFocusForward="@id/snapBands"
-                            android:orientation="horizontal"
+                            android:layout_marginTop="10dp"
+                            android:fillViewport="true"
+                            android:paddingStart="6dp"
+                            android:paddingEnd="6dp"
+                            android:scrollbars="none"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/equalizer_preamp" />
+                            app:layout_constraintTop_toBottomOf="@+id/equalizer_preamp">
+
+                        <LinearLayout
+                                android:id="@+id/equalizer_bands"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minHeight="170dp"
+                                android:nextFocusLeft="@id/equalizer_preamp"
+                                android:nextFocusRight="@id/snapBands"
+                                android:nextFocusForward="@id/snapBands"
+                                android:orientation="horizontal" />
+                    </HorizontalScrollView>
 
                     <androidx.appcompat.widget.SwitchCompat
                             android:id="@+id/snapBands"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="6dp"
                             android:layout_marginEnd="8dp"
                             android:checked="true"
                             android:nextFocusRight="@+id/equalizer_delete"
@@ -329,7 +344,7 @@
                             android:textAlignment="textEnd"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/equalizer_bands"
+                            app:layout_constraintTop_toBottomOf="@+id/equalizer_bands_scroll"
                             app:switchPadding="8dp" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>

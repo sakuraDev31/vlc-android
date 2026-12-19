@@ -3,6 +3,10 @@ package org.videolan.vlc.gui.helpers
 import android.annotation.SuppressLint
 import android.content.DialogInterface
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.support.v4.media.session.PlaybackStateCompat
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -10,7 +14,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
+import androidx.core.content.edit
 import androidx.appcompat.widget.ViewStubCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
@@ -23,9 +30,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.resources.AndroidDevices
+import org.videolan.resources.VLCInstance
 import org.videolan.resources.VLCOptions
 import org.videolan.tools.AppScope
 import org.videolan.tools.KEY_AOUT
+import org.videolan.tools.KEY_FROSTSOULX_ATMOS_ENABLE
 import org.videolan.tools.Settings
 import org.videolan.vlc.PlaybackService
 import org.videolan.vlc.R
@@ -85,6 +94,11 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
     private lateinit var bookmarkClickedListener: () -> Unit
     private lateinit var recyclerview: RecyclerView
     private lateinit var rootView: FrameLayout
+    private var quickGridView: View? = null
+    private var quickLockTile: View? = null
+    private var quickAtmosTile: View? = null
+    private var quickSpeedTile: View? = null
+    private var quickSleepTile: View? = null
     var flags: Long = 0L
     private val toast by lazy(LazyThreadSafetyMode.NONE) { Toast.makeText(activity, "", Toast.LENGTH_SHORT) }
 
@@ -101,12 +115,16 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
 
     fun setup() {
         if (!this::recyclerview.isInitialized || PlayerController.playbackState == PlaybackStateCompat.STATE_STOPPED) return
+        val hasQuickGrid = quickGridView?.visibility == View.VISIBLE
+        updateQuickTiles()
         val options = mutableListOf<PlayerOption>()
-        if (video) options.add(PlayerOption(ID_LOCK_PLAYER, R.drawable.ic_lock_player, res.getString(R.string.lock)))
-        options.add(PlayerOption(ID_SLEEP, R.drawable.ic_sleep, res.getString(R.string.sleep_title)))
-        if (!isChromecast) options.add(PlayerOption(ID_PLAYBACK_SPEED, R.drawable.ic_speed, res.getString(R.string.playback_speed)))
-        options.add(PlayerOption(ID_JUMP_TO, R.drawable.ic_jumpto, res.getString(R.string.jump_to_time)))
+        if (!hasQuickGrid) {
+            if (video) options.add(PlayerOption(ID_LOCK_PLAYER, R.drawable.ic_lock_player, res.getString(R.string.lock)))
+            options.add(PlayerOption(ID_SLEEP, R.drawable.ic_sleep, res.getString(R.string.sleep_title)))
+            if (!isChromecast) options.add(PlayerOption(ID_PLAYBACK_SPEED, R.drawable.ic_speed, res.getString(R.string.playback_speed)))
+        }
         options.add(PlayerOption(ID_EQUALIZER, R.drawable.ic_equalizer, res.getString(R.string.equalizer)))
+        options.add(PlayerOption(ID_JUMP_TO, R.drawable.ic_jumpto, res.getString(R.string.jump_to_time)))
         if (video) {
             if (primary && !Settings.showTvUi && service.audioTracksCount > 0)
                 options.add(PlayerOption(ID_PLAY_AS_AUDIO, R.drawable.ic_playasaudio_on, res.getString(R.string.play_as_audio)))
@@ -161,8 +179,10 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
             if (recyclerview.layoutManager == null) recyclerview.layoutManager = LinearLayoutManager(activity, RecyclerView.VERTICAL, false)
             recyclerview.adapter = OptionsAdapter()
             recyclerview.itemAnimator = null
+            recyclerview.addItemDecoration(createThinDividerDecoration())
             SpringTouchHelper.attachRecyclerView(recyclerview, 0.96f, 1.0f)
 
+            setupQuickTiles()
             rootView.setOnClickListener { hide() }
         }
         val windowInfoLayout = if (activity is VideoPlayerActivity) activity.windowLayoutInfo else if (activity is BaseActivity) activity.windowLayoutInfo else null
@@ -408,6 +428,94 @@ class PlayerOptionsDelegate(val activity: FragmentActivity, val service: Playbac
         } else
             toast.setText(R.string.audio_digital_failed)
         toast.show()
+    }
+
+    private fun setupQuickTiles() {
+        quickGridView = rootView.findViewById(R.id.options_quick_grid)
+        quickLockTile = rootView.findViewById(R.id.quick_tile_lock)
+        quickAtmosTile = rootView.findViewById(R.id.quick_tile_atmos)
+        quickSpeedTile = rootView.findViewById(R.id.quick_tile_speed)
+        quickSleepTile = rootView.findViewById(R.id.quick_tile_sleep)
+
+        quickLockTile?.visibility = if (video) View.VISIBLE else View.GONE
+        quickSpeedTile?.visibility = if (!isChromecast) View.VISIBLE else View.GONE
+
+        listOfNotNull(quickLockTile, quickAtmosTile, quickSpeedTile, quickSleepTile).forEach {
+            SpringTouchHelper.attach(it, 0.93f, 1f)
+        }
+
+        quickLockTile?.setOnClickListener {
+            hide()
+            (activity as? VideoPlayerActivity)?.toggleLock()
+        }
+        quickAtmosTile?.setOnClickListener {
+            toggleFrostSoulXAtmos()
+        }
+        quickSpeedTile?.setOnClickListener {
+            showFragment(ID_PLAYBACK_SPEED)
+        }
+        quickSleepTile?.setOnClickListener {
+            showFragment(ID_SLEEP)
+        }
+        updateQuickTiles()
+    }
+
+    private fun updateQuickTiles() {
+        val atmosOn = settings.getBoolean(KEY_FROSTSOULX_ATMOS_ENABLE, false)
+        val speedActive = service.rate != 1f
+        val sleepActive = PlaybackService.playerSleepTime.value != null
+        val locked = (activity as? VideoPlayerActivity)?.isLocked == true
+
+        applyTileState(quickLockTile, R.id.quick_tile_lock_icon, R.id.quick_tile_lock_text, locked)
+        applyTileState(quickAtmosTile, R.id.quick_tile_atmos_icon, R.id.quick_tile_atmos_text, atmosOn)
+        applyTileState(quickSpeedTile, R.id.quick_tile_speed_icon, R.id.quick_tile_speed_text, speedActive)
+        applyTileState(quickSleepTile, R.id.quick_tile_sleep_icon, R.id.quick_tile_sleep_text, sleepActive)
+    }
+
+    private fun applyTileState(tile: View?, iconId: Int, textId: Int, active: Boolean) {
+        tile ?: return
+        tile.setBackgroundResource(if (active) R.drawable.modern_quick_tile_active_bg else R.drawable.modern_quick_tile_bg)
+        val tintColor = Color.parseColor(if (active) "#FF8800" else "#EEF1F6")
+        val textColor = Color.parseColor(if (active) "#FFB060" else "#DDE3EF")
+        tile.findViewById<ImageView>(iconId)?.imageTintList = ColorStateList.valueOf(tintColor)
+        tile.findViewById<TextView>(textId)?.setTextColor(textColor)
+    }
+
+    private fun toggleFrostSoulXAtmos() {
+        val next = !settings.getBoolean(KEY_FROSTSOULX_ATMOS_ENABLE, false)
+        settings.edit { putBoolean(KEY_FROSTSOULX_ATMOS_ENABLE, next) }
+        updateQuickTiles()
+        activity.lifecycleScope.launch {
+            try {
+                VLCInstance.restart()
+                restartMediaPlayer()
+                toast.setText(if (next) "FrostSoulX 3D Audio enabled" else "FrostSoulX 3D Audio disabled")
+                toast.show()
+            } catch (e: Exception) {
+                settings.edit { putBoolean(KEY_FROSTSOULX_ATMOS_ENABLE, !next) }
+                updateQuickTiles()
+                toast.setText("FrostSoulX 3D restart failed")
+                toast.show()
+            }
+        }
+    }
+
+    private fun createThinDividerDecoration(): RecyclerView.ItemDecoration {
+        val paint = Paint().apply {
+            color = Color.parseColor("#14FFFFFF")
+            strokeWidth = activity.resources.displayMetrics.density * 1f
+        }
+        val inset = (10 * activity.resources.displayMetrics.density)
+        return object : RecyclerView.ItemDecoration() {
+            override fun onDrawOver(c: Canvas, parent: RecyclerView, state: RecyclerView.State) {
+                val count = parent.childCount
+                for (i in 0 until count - 1) {
+                    val child = parent.getChildAt(i)
+                    val y = child.bottom.toFloat()
+                    c.drawLine(child.left + inset, y, child.right - inset, y, paint)
+                }
+            }
+        }
     }
 
     fun isShowing() = rootView.visibility == View.VISIBLE

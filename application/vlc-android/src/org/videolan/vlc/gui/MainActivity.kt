@@ -282,7 +282,8 @@ class MainActivity : ContentActivity(),
     override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
         menu?.findItem(R.id.ml_menu_refresh)?.isVisible = Permissions.canReadStorage(this)
         menu?.findItem(R.id.incognito_mode)?.isChecked = Settings.getInstance(this).getBoolean(KEY_INCOGNITO, false)
-        menu?.findItem(R.id.ml_menu_search)?.isVisible = true
+        val isHomeTab = currentFragmentId == R.id.nav_video
+        menu?.findItem(R.id.ml_menu_search)?.isVisible = !isHomeTab
         menu?.findItem(R.id.ml_menu_history)?.isVisible = true
         menu?.findItem(R.id.ml_menu_preferences)?.isVisible = true
         menu?.findItem(R.id.ml_menu_filter)?.isVisible = false

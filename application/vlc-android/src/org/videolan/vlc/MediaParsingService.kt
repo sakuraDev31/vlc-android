@@ -424,9 +424,13 @@ class MediaParsingService : LifecycleService(), DevicesDiscoveryCb {
     }
 
     private suspend fun showNotification(done:Int, scheduled: Int) {
+        if (!inDiscovery && (done < 0 || scheduled <= 0 || done >= scheduled)) {
+            hideNotification()
+            return
+        }
         val currentTime = System.currentTimeMillis()
         lastNotificationTime = currentTime
-        val parsing = (done.toFloat() / scheduled.toFloat() * 100F)
+        val parsing = if (scheduled > 0 && done >= 0) (done.toFloat() / scheduled.toFloat() * 100F).coerceIn(0F, 100F) else 0F
         val discovery = withContext(Dispatchers.Default) {
             val progressText = when {
                 inDiscovery -> getString(R.string.ml_discovering) + " " + Uri.decode(currentDiscovery?.removeFileScheme())
@@ -480,7 +484,7 @@ class MediaParsingService : LifecycleService(), DevicesDiscoveryCb {
     override fun onParsingStatsUpdated(done: Int, scheduled:Int) {
         lastDone = done
         lastScheduled = scheduled
-        val doneParsing = (done == scheduled)
+        val doneParsing = (done < 0 && scheduled < 0) || (scheduled > 0 && done >= scheduled)
         if (!doneParsing && ::notificationActor.isInitialized) notificationActor.trySend(Show(done, scheduled))
         else if (doneParsing && ::notificationActor.isInitialized) notificationActor.trySend(Hide)
     }
