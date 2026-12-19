@@ -33,7 +33,7 @@
         <item name="actionModeTheme">@style/ThemeOverlay.ActionMode</item>
         <item name="actionModeStyle">@style/ActionMode</item>
         <item name="colorOnSurface">@color/black</item>
-        <item name="colorControlHighlight">@color/orange800</item>
+        <item name="colorControlHighlight">#1A000000</item>
         <item name="colorControlNormal">@color/grey700</item>
 
 
@@ -228,7 +228,7 @@
         <item name="colorSecondary">@color/orange600</item>
         <item name="colorOnSecondary">@color/grey50</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="colorControlHighlight">@color/orange500</item>
+        <item name="colorControlHighlight">#1FFFFFFF</item>
         <item name="colorControlNormal">@color/grey300</item>
 
         <item name="windowActionModeOverlay">true</item>
@@ -425,9 +425,8 @@
 
         <item name="list_subtitle">@color/grey400</item>
         <item name="list_title">@color/white</item>
-        <item name="android:colorControlHighlight" tools:targetApi="lollipop">@color/orange500
-        </item>
-        <item name="colorControlHighlight">@color/orange500</item>
+        <item name="android:colorControlHighlight" tools:targetApi="lollipop">#1FFFFFFF</item>
+        <item name="colorControlHighlight">#1FFFFFFF</item>
         <item name="player_icon_color">@color/grey50</item>
         <item name="background_audio_tips">@color/white_transparent_95</item>
         <item name="audio_seek_bar">@drawable/audio_seekbar_black</item>
@@ -732,7 +731,7 @@
         <item name="strokeColor">#1EFFFFFF</item>
         <item name="cardBackgroundColor">?attr/card_background</item>
         <item name="background">?attr/card_background</item>
-        <item name="android:foreground">?android:attr/selectableItemBackground</item>
+        <item name="android:foreground">@drawable/modern_ripple_16dp</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
     </style>

@@ -713,7 +713,9 @@ open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, Sched
             vsc.visibility = View.VISIBLE
             scanProgressLayout = findViewById(R.id.scan_progress_layout)
             scanProgressText = findViewById(R.id.scan_progress_text)
-            scanProgressBar = findViewById(R.id.scan_progress_bar)
+            scanProgressBar = findViewById<ProgressBar>(R.id.scan_progress_bar)?.apply {
+                visibility = View.GONE
+            }
         } else scanProgressLayout?.visibility = View.VISIBLE
         vsc?.let {
             val lp = it.layoutParams as CoordinatorLayout.LayoutParams
@@ -756,18 +758,8 @@ open class AudioPlayerContainerActivity : BaseActivity(), KeycodeListener, Sched
             }
             updateProgressVisibility(true, scanProgress.progressText)
             scanProgressText?.text = scanProgress.progressText
-            scanProgressBar?.progress = scanProgress.parsing.toInt()
-            if (scanProgress.inDiscovery && scanProgressBar?.isIndeterminate == false) {
-                scanProgressBar?.isVisible = false
-                scanProgressBar?.isIndeterminate = true
-                scanProgressBar?.isVisible = true
-            }
-
-            if (!scanProgress.inDiscovery && scanProgressBar?.isIndeterminate == true) {
-                scanProgressBar?.isVisible = false
-                scanProgressBar?.isIndeterminate = false
-                scanProgressBar?.isVisible = true
-            }
+            // Keep the bottom edge-to-edge scan progress bar hidden above the floating nav pill.
+            scanProgressBar?.visibility = View.GONE
         }
         MediaParsingService.discoveryError.observe(this) {
             UiTools.snacker(this, getString(R.string.discovery_failed, it.entryPoint))

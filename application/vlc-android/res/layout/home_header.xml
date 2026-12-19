@@ -189,17 +189,32 @@
                     app:srcCompat="@drawable/ic_player_previous"
                     app:tint="#FFFFFF" />
 
-                <ImageButton
-                    android:id="@+id/home_hero_play"
+                <FrameLayout
+                    android:id="@+id/home_hero_play_container"
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:layout_marginStart="2dp"
                     android:layout_marginEnd="2dp"
                     android:background="@drawable/modern_orange_circle_btn"
+                    android:clickable="true"
+                    android:clipToOutline="true"
                     android:contentDescription="@string/play"
-                    android:padding="6dp"
-                    app:srcCompat="@drawable/ic_play_player"
-                    app:tint="#FFFFFF" />
+                    android:focusable="true"
+                    android:foreground="@drawable/modern_oval_ripple">
+
+                    <ImageView
+                        android:id="@+id/home_hero_play"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@android:color/transparent"
+                        android:elevation="0dp"
+                        android:importantForAccessibility="no"
+                        android:padding="6dp"
+                        android:scaleType="fitCenter"
+                        android:stateListAnimator="@null"
+                        app:srcCompat="@drawable/ic_play_player"
+                        app:tint="#FFFFFF" />
+                </FrameLayout>
 
                 <ImageButton
                     android:id="@+id/home_hero_next"

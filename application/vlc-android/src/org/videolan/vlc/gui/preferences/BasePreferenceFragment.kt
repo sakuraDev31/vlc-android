@@ -24,9 +24,11 @@
 package org.videolan.vlc.gui.preferences
 
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
 import androidx.preference.MultiSelectListPreference
@@ -101,6 +103,7 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
         val cardPadV = (10 * density).toInt()
         val isDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val cardRes = if (isDark) R.drawable.modern_pref_card_dark else R.drawable.modern_pref_card_light
+        val rippleRes = if (isDark) R.drawable.modern_ripple_16dp else R.drawable.modern_ripple_16dp_light
         listView?.apply {
             clipToPadding = false
             setPadding(padH, padV, padH, padV + (16 * density).toInt())
@@ -117,6 +120,12 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
                     }
                     if (!isCategory && child.findViewById<View>(android.R.id.title) != null) {
                         child.setBackgroundResource(cardRes)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            child.foreground = ContextCompat.getDrawable(requireContext(), rippleRes)
+                        }
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            child.clipToOutline = true
+                        }
                         child.setPadding(cardPadH, cardPadV, cardPadH, cardPadV)
                         child.alpha = if (child.isEnabled) 1f else 0.55f
                         if (child.isClickable) {

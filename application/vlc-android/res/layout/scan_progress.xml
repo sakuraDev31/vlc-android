@@ -33,8 +33,9 @@
     <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/scan_progress_bar"
             android:layout_width="0dp"
-            android:layout_height="4dp"
-            android:background="?attr/background_default"
+            android:layout_height="0dp"
+            android:background="@android:color/transparent"
+            android:visibility="gone"
             app:trackCornerRadius="2dp"
             android:max="100"
             app:layout_constraintBottom_toBottomOf="parent"

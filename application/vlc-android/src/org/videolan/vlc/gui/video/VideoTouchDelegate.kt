@@ -196,7 +196,15 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
                 }
 
                 val now = System.currentTimeMillis()
-                when (event.action) {
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_CANCEL -> {
+                        handler.removeCallbacksAndMessages(null)
+                        resetTapTracking()
+                        touchX = -1f
+                        touchY = -1f
+                        touchAction = TOUCH_NONE
+                        return false
+                    }
                     MotionEvent.ACTION_DOWN -> {
                         handler.removeCallbacksAndMessages(null)
                         touchDownMs = now
@@ -215,8 +223,10 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
                         touchAction = TOUCH_NONE
                         // Seek
                         touchX = event.x
-                        // Mouse events for the core
-                        player.sendMouseEvent(MotionEvent.ACTION_DOWN, xTouch, yTouch)
+                        // Mouse events for the core (DVD/interactive menus only)
+                        if (player.isNavMenu) {
+                            player.sendMouseEvent(MotionEvent.ACTION_DOWN, xTouch, yTouch)
+                        }
                         val fastPlayRunnable = Runnable {
                             if (touchAction == TOUCH_NONE && player.service != null) {
                                 savedRate = player.service!!.rate
@@ -232,8 +242,10 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
                     MotionEvent.ACTION_MOVE -> {
                         if ((touchControls and TOUCH_FLAG_SCREENSHOT == TOUCH_FLAG_SCREENSHOT) && event.pointerCount == 3 && touchAction != TOUCH_FASTPLAY) touchAction = TOUCH_SCREENSHOT
                         if (touchAction == TOUCH_IGNORE || touchAction == TOUCH_FASTPLAY) return false
-                        // Mouse events for the core
-                        player.sendMouseEvent(MotionEvent.ACTION_MOVE, xTouch, yTouch)
+                        // Mouse events for the core (DVD/interactive menus only)
+                        if (player.isNavMenu) {
+                            player.sendMouseEvent(MotionEvent.ACTION_MOVE, xTouch, yTouch)
+                        }
 
                         if (player.fov == 0f) {
                             // No volume/brightness action if coef < 2 or a secondary display is connected
@@ -282,10 +294,13 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
                         if (touchAction == TOUCH_IGNORE) {
                             resetTapTracking()
                             touchAction = TOUCH_NONE
+                            return false
                         }
 
-                        // Mouse events for the core
-                        player.sendMouseEvent(MotionEvent.ACTION_UP, xTouch, yTouch)
+                        // Mouse events for the core (DVD/interactive menus only)
+                        if (player.isNavMenu) {
+                            player.sendMouseEvent(MotionEvent.ACTION_UP, xTouch, yTouch)
+                        }
                         touchX = -1f
                         touchY = -1f
 
@@ -328,20 +343,30 @@ class VideoTouchDelegate(private val player: VideoPlayerActivity,
                         lastTapZone = tapZone
 
                         // Handle multi-taps strictly by vertical screen zone:
-                        // Left 35% = -10s seek, Center 30% = play/pause, Right 35% = +10s seek.
+                        // Left 35% = -10s seek, Center 30% = play/pause (only if preference enabled), Right 35% = +10s seek.
                         if (numberOfTaps > 1 && !player.isLocked) {
                             when (tapZone) {
                                 ZONE_LEFT -> if (touchControls and TOUCH_FLAG_DOUBLE_TAP_SEEK != 0) seekDelta(-org.videolan.tools.Settings.videoDoubleTapJumpDelay * 1000)
                                 ZONE_RIGHT -> if (touchControls and TOUCH_FLAG_DOUBLE_TAP_SEEK != 0) seekDelta(org.videolan.tools.Settings.videoDoubleTapJumpDelay * 1000)
-                                ZONE_CENTER -> if (touchControls and TOUCH_FLAG_PLAY != 0) player.doPlayPause()
+                                ZONE_CENTER -> {
+                                    if (touchControls and TOUCH_FLAG_PLAY != 0) {
+                                        player.doPlayPause()
+                                    }
+                                    resetTapTracking()
+                                }
                             }
                             return true
                         }
 
-                        // Single tap anywhere on the video surface only toggles HUD visibility.
+                        // Single tap anywhere on the video surface only toggles HUD visibility and resets auto-hide timer.
+                        // Never pause or resume playback on single tap.
                         val showHideUIRunnable = Runnable {
                             if (numberOfTaps == 1) {
-                                player.handler.sendEmptyMessage(if (player.isShowing) VideoPlayerActivity.HIDE_INFO else VideoPlayerActivity.SHOW_INFO)
+                                if (player.isShowing) {
+                                    player.handler.sendEmptyMessage(VideoPlayerActivity.HIDE_INFO)
+                                } else {
+                                    player.handler.sendEmptyMessage(VideoPlayerActivity.SHOW_INFO)
+                                }
                             }
                         }
 

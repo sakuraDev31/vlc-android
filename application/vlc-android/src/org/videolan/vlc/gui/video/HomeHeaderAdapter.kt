@@ -85,7 +85,8 @@ class HomeHeaderAdapter(
         private val heroSubtitle: TextView = view.findViewById(R.id.home_hero_subtitle)
         private val heroProgress: ProgressBar = view.findViewById(R.id.home_hero_progress)
         private val heroPrev: ImageButton = view.findViewById(R.id.home_hero_prev)
-        private val heroPlay: ImageButton = view.findViewById(R.id.home_hero_play)
+        private val heroPlayContainer: View = view.findViewById(R.id.home_hero_play_container)
+        private val heroPlay: ImageView = view.findViewById(R.id.home_hero_play)
         private val heroNext: ImageButton = view.findViewById(R.id.home_hero_next)
         private val heroAudio: ImageButton = view.findViewById(R.id.home_hero_audio)
         private val heroCast: ImageButton = view.findViewById(R.id.home_hero_cast)
@@ -101,7 +102,7 @@ class HomeHeaderAdapter(
         init {
             SpringTouchHelper.attach(searchPill, 0.98f, 1.5f)
             SpringTouchHelper.attach(heroCard, 0.98f, 2f)
-            SpringTouchHelper.attach(heroPlay, 0.88f, 1f)
+            SpringTouchHelper.attach(heroPlayContainer, 0.88f, 1f)
             listOf(shortcutAudio, shortcutFolders, shortcutPlaylists, shortcutDownloads, shortcutNetwork).forEach {
                 SpringTouchHelper.attach(it, 0.92f, 2f)
             }
@@ -109,7 +110,7 @@ class HomeHeaderAdapter(
             searchMic.setOnClickListener { callbacks.onSearchClick() }
             searchFilter.setOnClickListener { callbacks.onDisplaySettingsClick() }
             heroCard.setOnClickListener { callbacks.onHeroCardClick() }
-            heroPlay.setOnClickListener { callbacks.onHeroPlayClick() }
+            heroPlayContainer.setOnClickListener { callbacks.onHeroPlayClick() }
             heroPrev.setOnClickListener { callbacks.onHeroPrevClick() }
             heroNext.setOnClickListener { callbacks.onHeroNextClick() }
             heroAudio.setOnClickListener { callbacks.onHeroAudioClick() }

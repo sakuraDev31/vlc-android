@@ -27,7 +27,8 @@
         android:layout_width="match_parent"
         android:orientation="horizontal"
         android:layout_height="44dp"
-        android:background="?android:attr/selectableItemBackground"
+        android:background="@drawable/modern_ripple_14dp"
+        android:clipToOutline="true"
         android:paddingStart="6dp"
         android:paddingEnd="8dp"
         android:focusable="true">
