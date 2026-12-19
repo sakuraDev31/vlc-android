@@ -165,148 +165,158 @@
                 app:layout_constraintTop_toTopOf="parent"
                 tools:text="1080p" />
 
-            <!-- Bottom transport controls pill -->
+            <!-- Frosted-glass bottom overlay container -->
             <LinearLayout
-                android:id="@+id/home_hero_controls"
-                android:layout_width="wrap_content"
-                android:layout_height="52dp"
-                android:layout_marginEnd="12dp"
-                android:layout_marginBottom="10dp"
-                android:background="@drawable/modern_transport_pill_bg"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                app:layout_constraintBottom_toTopOf="@id/home_hero_progress"
-                app:layout_constraintEnd_toEndOf="parent">
-
-                <ImageButton
-                    android:id="@+id/home_hero_prev"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:layout_marginEnd="4dp"
-                    android:background="@drawable/modern_oval_ripple"
-                    android:contentDescription="@string/previous"
-                    android:padding="7dp"
-                    android:scaleType="fitCenter"
-                    app:srcCompat="@drawable/ic_player_previous"
-                    app:tint="#EEF1F6" />
-
-                <FrameLayout
-                    android:id="@+id/home_hero_play_container"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:layout_marginStart="2dp"
-                    android:layout_marginEnd="2dp"
-                    android:background="@drawable/modern_orange_circle_btn"
-                    android:clickable="true"
-                    android:clipToOutline="true"
-                    android:contentDescription="@string/play"
-                    android:focusable="true"
-                    android:foreground="@drawable/modern_oval_ripple">
-
-                    <ImageView
-                        android:id="@+id/home_hero_play"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@android:color/transparent"
-                        android:elevation="0dp"
-                        android:importantForAccessibility="no"
-                        android:padding="10dp"
-                        android:scaleType="fitCenter"
-                        android:stateListAnimator="@null"
-                        app:srcCompat="@drawable/ic_play_player"
-                        app:tint="#FFFFFF" />
-                </FrameLayout>
-
-                <ImageButton
-                    android:id="@+id/home_hero_next"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginEnd="4dp"
-                    android:background="@drawable/modern_oval_ripple"
-                    android:contentDescription="@string/next"
-                    android:padding="7dp"
-                    android:scaleType="fitCenter"
-                    app:srcCompat="@drawable/ic_player_next"
-                    app:tint="#EEF1F6" />
-
-                <ImageButton
-                    android:id="@+id/home_hero_audio"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:layout_marginEnd="4dp"
-                    android:background="@drawable/modern_oval_ripple"
-                    android:contentDescription="@string/audio"
-                    android:padding="7dp"
-                    android:scaleType="fitCenter"
-                    app:srcCompat="@drawable/ic_home_volume"
-                    app:tint="#EEF1F6" />
-
-                <ImageButton
-                    android:id="@+id/home_hero_cast"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:background="@drawable/modern_oval_ripple"
-                    android:contentDescription="@string/cast_option_title"
-                    android:padding="7dp"
-                    android:scaleType="fitCenter"
-                    app:srcCompat="@drawable/ic_player_renderer"
-                    app:tint="#EEF1F6" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/home_hero_title"
+                android:id="@+id/home_hero_bottom_glass"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
-                android:layout_marginEnd="10dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                app:layout_constraintBottom_toTopOf="@id/home_hero_subtitle"
-                app:layout_constraintEnd_toStartOf="@id/home_hero_controls"
-                app:layout_constraintStart_toStartOf="parent"
-                tools:text="Planet Earth Sunrise" />
-
-            <TextView
-                android:id="@+id/home_hero_subtitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="10dp"
                 android:layout_marginEnd="10dp"
                 android:layout_marginBottom="10dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="#B8BDC9"
-                android:textSize="12sp"
-                app:layout_constraintBottom_toTopOf="@id/home_hero_progress"
-                app:layout_constraintEnd_toStartOf="@id/home_hero_controls"
-                app:layout_constraintStart_toStartOf="parent"
-                tools:text="Resume playback from 0:08" />
-
-            <ProgressBar
-                android:id="@+id/home_hero_progress"
-                style="@android:style/Widget.ProgressBar.Horizontal"
-                android:layout_width="0dp"
-                android:layout_height="4dp"
-                android:layout_marginStart="14dp"
-                android:layout_marginEnd="14dp"
-                android:layout_marginBottom="12dp"
-                android:max="1000"
-                android:progress="0"
-                android:progressDrawable="@drawable/modern_hero_progress"
+                android:background="@drawable/modern_hero_bottom_glass_bg"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="8dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent" />
+                app:layout_constraintStart_toStartOf="parent">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/home_hero_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="#FFFFFF"
+                            android:textSize="15.5sp"
+                            android:textStyle="bold"
+                            tools:text="Planet Earth Sunrise" />
+
+                        <TextView
+                            android:id="@+id/home_hero_subtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="#B8BDC9"
+                            android:textSize="11.5sp"
+                            tools:text="SD · Resume playback from 0:08" />
+                    </LinearLayout>
+
+                    <!-- Compact transport controls pill -->
+                    <LinearLayout
+                        android:id="@+id/home_hero_controls"
+                        android:layout_width="wrap_content"
+                        android:layout_height="46dp"
+                        android:background="@drawable/modern_transport_pill_bg"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp">
+
+                        <ImageButton
+                            android:id="@+id/home_hero_prev"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:background="@drawable/modern_oval_ripple"
+                            android:contentDescription="@string/previous"
+                            android:padding="6dp"
+                            android:scaleType="fitCenter"
+                            app:srcCompat="@drawable/ic_player_previous"
+                            app:tint="#EEF1F6" />
+
+                        <FrameLayout
+                            android:id="@+id/home_hero_play_container"
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:layout_marginStart="3dp"
+                            android:layout_marginEnd="3dp"
+                            android:background="@drawable/modern_orange_circle_btn"
+                            android:clickable="true"
+                            android:clipToOutline="true"
+                            android:contentDescription="@string/play"
+                            android:focusable="true"
+                            android:foreground="@drawable/modern_oval_ripple">
+
+                            <ImageView
+                                android:id="@+id/home_hero_play"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:background="@android:color/transparent"
+                                android:elevation="0dp"
+                                android:importantForAccessibility="no"
+                                android:padding="9dp"
+                                android:scaleType="fitCenter"
+                                android:stateListAnimator="@null"
+                                app:srcCompat="@drawable/ic_hud_play"
+                                app:tint="#FFFFFF" />
+                        </FrameLayout>
+
+                        <ImageButton
+                            android:id="@+id/home_hero_next"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:background="@drawable/modern_oval_ripple"
+                            android:contentDescription="@string/next"
+                            android:padding="6dp"
+                            android:scaleType="fitCenter"
+                            app:srcCompat="@drawable/ic_player_next"
+                            app:tint="#EEF1F6" />
+
+                        <ImageButton
+                            android:id="@+id/home_hero_audio"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:layout_marginStart="1dp"
+                            android:background="@drawable/modern_oval_ripple"
+                            android:contentDescription="@string/audio"
+                            android:padding="6dp"
+                            android:scaleType="fitCenter"
+                            app:srcCompat="@drawable/ic_home_volume"
+                            app:tint="#EEF1F6" />
+
+                        <ImageButton
+                            android:id="@+id/home_hero_cast"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:layout_marginStart="1dp"
+                            android:background="@drawable/modern_oval_ripple"
+                            android:contentDescription="@string/cast_option_title"
+                            android:padding="6dp"
+                            android:scaleType="fitCenter"
+                            app:srcCompat="@drawable/ic_player_renderer"
+                            app:tint="#EEF1F6" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <org.videolan.vlc.gui.video.HomeWaveformProgressView
+                    android:id="@+id/home_hero_progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="18dp"
+                    android:layout_marginTop="4dp" />
+
+            </LinearLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- Shortcuts Row: Audio, Folders, Playlists, Downloads, Network -->
+    <!-- Shortcuts Row: Playlists, Folders, Downloads, Audio, Network -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -320,62 +330,8 @@
             android:orientation="horizontal">
 
             <LinearLayout
-                android:id="@+id/shortcut_audio"
-                android:layout_width="78dp"
-                android:layout_height="72dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/modern_shortcut_card_bg"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="vertical">
-
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:importantForAccessibility="no"
-                    app:srcCompat="@drawable/ic_menu_audio"
-                    app:tint="?attr/vlcAccent" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="@string/audio"
-                    android:textColor="#D8DCE6"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/shortcut_folders"
-                android:layout_width="78dp"
-                android:layout_height="72dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/modern_shortcut_card_bg"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="vertical">
-
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:importantForAccessibility="no"
-                    app:srcCompat="@drawable/ic_folder"
-                    app:tint="?attr/vlcAccent" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="@string/home_shortcuts_folders"
-                    android:textColor="#D8DCE6"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <LinearLayout
                 android:id="@+id/shortcut_playlists"
-                android:layout_width="78dp"
+                android:layout_width="82dp"
                 android:layout_height="72dp"
                 android:layout_marginEnd="8dp"
                 android:background="@drawable/modern_shortcut_card_bg"
@@ -401,8 +357,35 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/shortcut_folders"
+                android:layout_width="82dp"
+                android:layout_height="72dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/modern_shortcut_card_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_folder"
+                    app:tint="?attr/vlcAccent" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/home_shortcuts_folders"
+                    android:textColor="#D8DCE6"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/shortcut_downloads"
-                android:layout_width="78dp"
+                android:layout_width="82dp"
                 android:layout_height="72dp"
                 android:layout_marginEnd="8dp"
                 android:background="@drawable/modern_shortcut_card_bg"
@@ -428,8 +411,35 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/shortcut_audio"
+                android:layout_width="82dp"
+                android:layout_height="72dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/modern_shortcut_card_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_menu_audio"
+                    app:tint="?attr/vlcAccent" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/audio"
+                    android:textColor="#D8DCE6"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/shortcut_network"
-                android:layout_width="78dp"
+                android:layout_width="82dp"
                 android:layout_height="72dp"
                 android:background="@drawable/modern_shortcut_card_bg"
                 android:clickable="true"

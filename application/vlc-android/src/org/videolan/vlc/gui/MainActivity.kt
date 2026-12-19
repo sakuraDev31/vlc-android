@@ -103,6 +103,7 @@ class MainActivity : ContentActivity(),
     private lateinit var mediaLibrary: Medialibrary
     private var scanNeeded = false
     private lateinit var toolbarIcon: ImageView
+    private var homeToolbarPill: View? = null
 
     override fun getSnackAnchorView(overAudioPlayer:Boolean): View? {
         val view = super.getSnackAnchorView(overAudioPlayer)
@@ -237,6 +238,30 @@ class MainActivity : ContentActivity(),
 
     private fun prepareActionBar() {
         toolbarIcon = findViewById(R.id.toolbar_icon)
+        homeToolbarPill = findViewById(R.id.home_toolbar_actions_pill)
+        findViewById<View?>(R.id.home_action_search)?.setOnClickListener {
+            startActivity(Intent(Intent.ACTION_SEARCH, null, this, SearchActivity::class.java))
+        }
+        findViewById<View?>(R.id.home_action_history)?.setOnClickListener {
+            val intent = Intent(this, SecondaryActivity::class.java).apply {
+                putExtra(SecondaryActivity.KEY_FRAGMENT, SecondaryActivity.HISTORY)
+            }
+            startActivityForResult(intent, ACTIVITY_RESULT_SECONDARY)
+        }
+        findViewById<View?>(R.id.home_action_more)?.setOnClickListener { anchor ->
+            val popup = androidx.appcompat.widget.PopupMenu(this, anchor)
+            popup.menu.add(0, R.id.ml_menu_preferences, 0, R.string.preferences)
+            val incognitoItem = popup.menu.add(0, R.id.incognito_mode, 1, R.string.incognito_mode)
+            incognitoItem.isCheckable = true
+            incognitoItem.isChecked = Settings.getInstance(this).getBoolean(KEY_INCOGNITO, false)
+            if (Permissions.canReadStorage(this)) {
+                popup.menu.add(0, R.id.ml_menu_refresh, 2, R.string.refresh)
+            }
+            popup.setOnMenuItemClickListener { item ->
+                onOptionsItemSelected(item)
+            }
+            popup.show()
+        }
         updateIncognitoModeIcon()
         supportActionBar?.run {
             setDisplayHomeAsUpEnabled(false)
@@ -280,13 +305,21 @@ class MainActivity : ContentActivity(),
     }
 
     override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
-        menu?.findItem(R.id.ml_menu_refresh)?.isVisible = Permissions.canReadStorage(this)
-        menu?.findItem(R.id.incognito_mode)?.isChecked = Settings.getInstance(this).getBoolean(KEY_INCOGNITO, false)
         val isHomeTab = currentFragmentId == R.id.nav_video
+        homeToolbarPill?.visibility = if (isHomeTab) View.VISIBLE else View.GONE
+        menu?.findItem(R.id.ml_menu_refresh)?.isVisible = !isHomeTab && Permissions.canReadStorage(this)
+        menu?.findItem(R.id.incognito_mode)?.apply {
+            isVisible = !isHomeTab
+            isChecked = Settings.getInstance(this@MainActivity).getBoolean(KEY_INCOGNITO, false)
+        }
         menu?.findItem(R.id.ml_menu_search)?.isVisible = !isHomeTab
-        menu?.findItem(R.id.ml_menu_history)?.isVisible = true
-        menu?.findItem(R.id.ml_menu_preferences)?.isVisible = true
+        menu?.findItem(R.id.ml_menu_history)?.isVisible = !isHomeTab
+        menu?.findItem(R.id.ml_menu_preferences)?.isVisible = !isHomeTab
         menu?.findItem(R.id.ml_menu_filter)?.isVisible = false
+        if (isHomeTab) {
+            menu?.findItem(R.id.ml_menu_display_options)?.isVisible = false
+            menu?.findItem(R.id.ml_menu_last_playlist)?.isVisible = false
+        }
         return super.onPrepareOptionsMenu(menu)
     }
 

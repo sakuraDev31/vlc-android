@@ -457,7 +457,7 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
 
         // Select between grid or list
         binding.videoGrid.removeItemDecoration(gridItemDecoration!!)
-        val extraBottom = if (hasHomeHeader) 104.dp + ((activity as? org.videolan.vlc.gui.AudioPlayerContainerActivity)?.bottomInset ?: 0) else 4.dp
+        val extraBottom = if (hasHomeHeader) 116.dp + ((activity as? org.videolan.vlc.gui.AudioPlayerContainerActivity)?.bottomInset ?: 0) else 4.dp
         if (!listMode) {
             val thumbnailWidth = res.getDimensionPixelSize(R.dimen.grid_card_thumb_width)
             val margin = binding.videoGrid.paddingStart + binding.videoGrid.paddingEnd
@@ -605,16 +605,16 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
             }
         }
         override fun onShortcutAudio() {
-            val intent = Intent(requireActivity(), SecondaryActivity::class.java).apply {
-                putExtra(SecondaryActivity.KEY_FRAGMENT, SecondaryActivity.AUDIO)
-            }
-            requireActivity().startActivityForResult(intent, SecondaryActivity.ACTIVITY_RESULT_SECONDARY)
+            requireActivity().findViewById<BottomNavigationView?>(R.id.navigation)?.selectedItemId = R.id.nav_audio
         }
         override fun onShortcutFolders() {
             requireActivity().findViewById<BottomNavigationView?>(R.id.navigation)?.selectedItemId = R.id.nav_directories
         }
         override fun onShortcutPlaylists() {
-            requireActivity().findViewById<BottomNavigationView?>(R.id.navigation)?.selectedItemId = R.id.nav_playlists
+            val intent = Intent(requireActivity(), SecondaryActivity::class.java).apply {
+                putExtra(SecondaryActivity.KEY_FRAGMENT, SecondaryActivity.PLAYLISTS)
+            }
+            requireActivity().startActivityForResult(intent, SecondaryActivity.ACTIVITY_RESULT_SECONDARY)
         }
         override fun onShortcutDownloads() {
             val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)

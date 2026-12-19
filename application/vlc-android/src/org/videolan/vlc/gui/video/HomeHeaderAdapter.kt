@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.ImageView
-import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -86,7 +85,7 @@ class HomeHeaderAdapter(
         private val heroQuality: TextView = view.findViewById(R.id.home_hero_quality)
         private val heroTitle: TextView = view.findViewById(R.id.home_hero_title)
         private val heroSubtitle: TextView = view.findViewById(R.id.home_hero_subtitle)
-        private val heroProgress: ProgressBar = view.findViewById(R.id.home_hero_progress)
+        private val heroProgress: HomeWaveformProgressView = view.findViewById(R.id.home_hero_progress)
         private val heroPrev: ImageButton = view.findViewById(R.id.home_hero_prev)
         private val heroPlayContainer: View = view.findViewById(R.id.home_hero_play_container)
         private val heroPlay: ImageView = view.findViewById(R.id.home_hero_play)
@@ -143,7 +142,7 @@ class HomeHeaderAdapter(
                 heroTitle.text = ctx.getString(R.string.home_no_playback_title)
                 heroSubtitle.text = ctx.getString(R.string.home_no_playback_subtitle)
                 heroProgress.progress = 0
-                heroPlay.setImageResource(R.drawable.ic_play_player)
+                heroPlay.setImageResource(R.drawable.ic_hud_play)
                 return
             }
 
@@ -169,7 +168,7 @@ class HomeHeaderAdapter(
                 else append(mw.fileName ?: "")
             }
             heroProgress.progress = if (total > 0L) ((pos * 1000L) / total).toInt().coerceIn(0, 1000) else 0
-            heroPlay.setImageResource(if (s.isPlaying) R.drawable.ic_pause_player else R.drawable.ic_play_player)
+            heroPlay.setImageResource(if (s.isPlaying) R.drawable.ic_hud_pause else R.drawable.ic_hud_play)
             val hasQueue = PlaybackService.hasRenderer() || s.isLiveSession
             heroPrev.alpha = if (hasQueue) 1f else 0.65f
             heroNext.alpha = if (hasQueue) 1f else 0.65f

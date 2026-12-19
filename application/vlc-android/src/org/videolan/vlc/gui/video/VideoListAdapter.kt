@@ -129,11 +129,14 @@ class VideoListAdapter(private var isSeenMediaMarkerVisible: Boolean, private va
         when (item) {
             is Folder -> {
                 holder.title.text = item.title
-                if (!isListMode) holder.binding.setVariable(BR.resolution, null)
+                val count = item.mediaCount(Folder.TYPE_FOLDER_VIDEO)
+                val countLabel = holder.itemView.context.resources.getQuantityString(R.plurals.videos_quantity, count, count)
+                if (!isListMode) holder.binding.setVariable(BR.resolution, countLabel)
+                holder.folderPlaceholder?.visibility = View.VISIBLE
+                holder.binding.setVariable(BR.cover, null)
                 holder.binding.setVariable(BR.seen, 0L)
                 holder.binding.setVariable(BR.max, 0)
-                val count = item.mediaCount(Folder.TYPE_FOLDER_VIDEO)
-                holder.binding.setVariable(BR.time, holder.itemView.context.resources.getQuantityString(R.plurals.videos_quantity, count, count))
+                holder.binding.setVariable(BR.time, "$countLabel · ${holder.itemView.context.getString(R.string.home_shortcuts_folders)}")
                 holder.binding.setVariable(BR.isNetwork, false)
                 holder.binding.setVariable(BR.isPresent, true)
                 holder.binding.setVariable(BR.isFavorite, item.isFavorite)
@@ -143,9 +146,12 @@ class VideoListAdapter(private var isSeenMediaMarkerVisible: Boolean, private va
             }
             is VideoGroup -> holder.itemView.scope.launch {
                 val count = item.mediaCount()
-                holder.binding.setVariable(BR.time, if (count < 2) null else if (item.presentCount == item.mediaCount()) holder.itemView.context.resources.getQuantityString(R.plurals.videos_quantity, count, count) else if(item.presentCount == 0) holder.itemView.context.resources.getString(R.string.no_video) else item.getPresenceDescription())
+                val countLabel = if (count < 2) null else if (item.presentCount == item.mediaCount()) holder.itemView.context.resources.getQuantityString(R.plurals.videos_quantity, count, count) else if(item.presentCount == 0) holder.itemView.context.resources.getString(R.string.no_video) else item.getPresenceDescription()
+                holder.binding.setVariable(BR.time, countLabel)
                 holder.title.text = item.title
-                if (!isListMode) holder.binding.setVariable(BR.resolution, null)
+                if (!isListMode) holder.binding.setVariable(BR.resolution, countLabel)
+                holder.folderPlaceholder?.visibility = View.GONE
+                holder.binding.setVariable(BR.cover, UiTools.getDefaultVideoDrawable(holder.itemView.context))
                 val seen = if (item.presentSeen == item.presentCount && item.presentCount != 0) 1L else 0L
                 holder.binding.setVariable(BR.seen, seen)
                 holder.binding.setVariable(BR.max, 0)
@@ -155,6 +161,8 @@ class VideoListAdapter(private var isSeenMediaMarkerVisible: Boolean, private va
             }
             is MediaWrapper -> {
                 holder.title.text = if (showFilename.get()) item.fileName else item.title
+                holder.folderPlaceholder?.visibility = View.GONE
+                holder.binding.setVariable(BR.cover, UiTools.getDefaultVideoDrawable(holder.itemView.context))
                 val text: String?
                 val resolution = generateResolutionClass(item.width, item.height)
                 var max = 0
@@ -168,6 +176,7 @@ class VideoListAdapter(private var isSeenMediaMarkerVisible: Boolean, private va
 
                 seen = if (isSeenMediaMarkerVisible) item.seen else 0L
                 /* Time / Duration */
+                val durationText = if (item.length > 0) Tools.millisToString(item.length) else null
                 text = if (item.length > 0) {
                     val lastTime = item.displayTime
                     if (lastTime > 0) {
@@ -183,7 +192,14 @@ class VideoListAdapter(private var isSeenMediaMarkerVisible: Boolean, private va
                 holder.binding.setVariable(BR.progress, progress)
                 holder.binding.setVariable(BR.seen, seen)
                 holder.binding.setVariable(BR.isFavorite, item.isFavorite)
-                if (!isListMode) holder.binding.setVariable(BR.resolution, resolution)
+                if (!isListMode) {
+                    val badgeText = when {
+                        !resolution.isNullOrBlank() && !durationText.isNullOrBlank() -> "$resolution · $durationText"
+                        !resolution.isNullOrBlank() -> resolution
+                        else -> durationText
+                    }
+                    holder.binding.setVariable(BR.resolution, badgeText)
+                }
             }
         }
         holder.binding.setVariable(BR.inSelection, multiSelectHelper.inActionMode)
@@ -197,6 +213,7 @@ class VideoListAdapter(private var isSeenMediaMarkerVisible: Boolean, private va
         val overlay: ImageView = itemView.findViewById(R.id.ml_item_overlay)
         val title : TextView = itemView.findViewById(R.id.ml_item_title)
         val more : ImageView = itemView.findViewById(R.id.item_more)
+        val folderPlaceholder: View? = itemView.findViewById(R.id.ml_item_folder_placeholder)
 
         init {
             binding.setVariable(BR.holder, this)

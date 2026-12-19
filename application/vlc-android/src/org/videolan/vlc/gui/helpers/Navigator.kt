@@ -39,6 +39,7 @@ import com.google.android.material.navigation.NavigationBarView
 import org.videolan.medialibrary.media.MediaLibraryItem
 import org.videolan.resources.EXTRA_FOR_ESPRESSO
 import org.videolan.resources.EXTRA_TARGET
+import org.videolan.resources.ID_AUDIO
 import org.videolan.resources.ID_DIRECTORIES
 import org.videolan.resources.ID_VIDEO
 import org.videolan.resources.util.parcelableList
@@ -50,7 +51,7 @@ import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.R
 import org.videolan.vlc.gui.BaseFragment
 import org.videolan.vlc.gui.MainActivity
-import org.videolan.vlc.gui.PlaylistFragment
+import org.videolan.vlc.gui.audio.AudioBrowserFragment
 import org.videolan.vlc.gui.browser.BaseBrowserFragment
 import org.videolan.vlc.gui.browser.MainBrowserFragment
 import org.videolan.vlc.gui.helpers.UiTools.isTablet
@@ -85,7 +86,11 @@ class Navigator : NavigationBarView.OnItemSelectedListener, DefaultLifecycleObse
     }
 
     override fun onStart(owner: LifecycleOwner) {
-        if (currentFragment === null && !currentIdIsExtension()) showFragment(if (currentFragmentId != 0) currentFragmentId else settings.getInt(KEY_FRAGMENT_ID, defaultFragmentId))
+        if (currentFragment === null && !currentIdIsExtension()) {
+            val savedId = if (currentFragmentId != 0) currentFragmentId else settings.getInt(KEY_FRAGMENT_ID, defaultFragmentId)
+            val safeId = if (navigationView.any { it.menu.findItem(savedId) != null }) savedId else defaultFragmentId
+            showFragment(safeId)
+        }
         navigationView.forEach { it.setOnItemSelectedListener(this) }
     }
 
@@ -95,10 +100,10 @@ class Navigator : NavigationBarView.OnItemSelectedListener, DefaultLifecycleObse
 
     private fun getNewFragment(id: Int): Fragment {
         return when (id) {
+            R.id.nav_audio -> AudioBrowserFragment()
             R.id.nav_directories -> MainBrowserFragment().apply {
                 arguments = bundleOf(EXTRA_FOR_ESPRESSO to forExpresso)
             }
-            R.id.nav_playlists -> PlaylistFragment()
             else -> VideoGridFragment.newInstance()
         }
     }
@@ -144,6 +149,7 @@ class Navigator : NavigationBarView.OnItemSelectedListener, DefaultLifecycleObse
     }
 
     private fun getTag(id: Int) = when (id) {
+        R.id.nav_audio -> ID_AUDIO
         R.id.nav_directories -> ID_DIRECTORIES
         else -> ID_VIDEO
     }

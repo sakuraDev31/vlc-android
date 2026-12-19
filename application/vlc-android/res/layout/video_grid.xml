@@ -46,6 +46,7 @@
                     android:fastScrollEnabled="true"
                     android:gravity="center"
                     android:numColumns="auto_fit"
+                    android:paddingBottom="116dp"
                     android:scrollbars="none"
                     android:stretchMode="none" />
         </org.videolan.vlc.gui.view.SwipeRefreshLayout>

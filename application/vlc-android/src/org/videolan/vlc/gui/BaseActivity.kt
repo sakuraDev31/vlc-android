@@ -204,6 +204,7 @@ abstract class BaseActivity : AppCompatActivity() {
             findViewById<View>(R.id.toolbar_icon).setGone()
             findViewById<View>(R.id.toolbar_vlc_title).setGone()
             findViewById<View?>(R.id.toolbar_redefined_badge)?.setGone()
+            findViewById<View?>(R.id.home_toolbar_actions_pill)?.setGone()
         }
     }
 

@@ -53,6 +53,55 @@
                 android:letterSpacing="0.14"
                 android:importantForAccessibility="no" />
 
+        <LinearLayout
+                android:id="@+id/home_toolbar_actions_pill"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/modern_toolbar_pill_bg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+            <ImageButton
+                    android:id="@+id/home_action_search"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/modern_oval_ripple"
+                    android:contentDescription="@string/searchable_hint"
+                    android:padding="7dp"
+                    android:scaleType="fitCenter"
+                    app:srcCompat="@drawable/ic_search"
+                    app:tint="#F1F5F9" />
+
+            <ImageButton
+                    android:id="@+id/home_action_history"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="2dp"
+                    android:background="@drawable/modern_oval_ripple"
+                    android:contentDescription="@string/history"
+                    android:padding="7dp"
+                    android:scaleType="fitCenter"
+                    app:srcCompat="@drawable/ic_history"
+                    app:tint="#F1F5F9" />
+
+            <ImageButton
+                    android:id="@+id/home_action_more"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="2dp"
+                    android:background="@drawable/modern_oval_ripple"
+                    android:contentDescription="@string/more_actions"
+                    android:padding="7dp"
+                    android:scaleType="fitCenter"
+                    app:srcCompat="@drawable/ic_more_w"
+                    app:tint="#F1F5F9" />
+        </LinearLayout>
 
     </com.google.android.material.appbar.MaterialToolbar>
 
