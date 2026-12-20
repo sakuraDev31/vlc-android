@@ -66,8 +66,10 @@ class VideoListAdapter(private var isSeenMediaMarkerVisible: Boolean, private va
 
     val multiSelectHelper = MultiSelectHelper(this, UPDATE_SELECTION)
 
-   fun updateThumb(media:MediaWrapper) {
-        val position = currentList?.snapshot()?.indexOf(media) ?: return
+   fun updateThumb(media: MediaWrapper) {
+        val list = currentList ?: return
+        val position = list.snapshot().indexOf(media)
+        if (position !in 0 until list.size || !isPositionValid(position)) return
         (getItem(position) as? MediaWrapper)?.run {
             artworkURL = media.artworkURL
             notifyItemChanged(position)

@@ -96,6 +96,16 @@ object AppDiagnostics {
         val traceSnippet: String
     )
 
+    data class StorageBreakdown(
+        val diagnosticsAndHeapBytes: Long,
+        val externalCrashLogsBytes: Long,
+        val thumbnailsAndDbBytes: Long,
+        val appCacheBytes: Long
+    ) {
+        val totalBytes: Long
+            get() = diagnosticsAndHeapBytes + externalCrashLogsBytes + thumbnailsAndDbBytes + appCacheBytes
+    }
+
     private val installed = AtomicBoolean(false)
     private val mainHandler = Handler(Looper.getMainLooper())
     private val timeFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US)
@@ -438,6 +448,8 @@ object AppDiagnostics {
     fun dumpHeapHprof(context: Context): File? {
         return runCatching {
             val dir = exportsDir(context)
+            // Keep at most 1 .hprof dump on disk by clearing previous dumps first
+            dir.listFiles { _, name -> name.endsWith(".hprof") }?.forEach { it.delete() }
             val stamp = synchronized(fileTimeFormat) { fileTimeFormat.format(Date()) }
             val file = File(dir, "vlc_heap_$stamp.hprof")
             Debug.dumpHprofData(file.absolutePath)
@@ -576,9 +588,163 @@ object AppDiagnostics {
             runCatching { File(baseDir(context), "events.log").delete() }
             runCatching { File(baseDir(context), "leaks.log").delete() }
             runCatching { crashesDir(context).listFiles()?.forEach { it.delete() } }
+            runCatching {
+                exportsDir(context).listFiles { _, name ->
+                    name.endsWith(".hprof") ||
+                        (name.startsWith("vlc_redefined_diagnostics_") && name.endsWith(".txt"))
+                }?.forEach { it.delete() }
+            }
+            runCatching { deleteExternalCrashLogs(context) }
         }
         runCatching { Runtime.getRuntime().exec(arrayOf("logcat", "-c")) }
         logEvent("SYSTEM", "All diagnostic logs cleared", force = true)
+    }
+
+    /**
+     * Clears all internal/external diagnostic logs, heap dumps, exports, and app cache directories.
+     */
+    fun clearLogsAndCache(context: Context) {
+        clearAllLogs(context)
+        runCatching { clearDirectoryContents(context.cacheDir) }
+        runCatching { clearDirectoryContents(context.externalCacheDir) }
+    }
+
+    /**
+     * Enforces per-prefix file count and total byte caps for matching files in [dir].
+     */
+    fun pruneMatchingFiles(
+        dir: File?,
+        prefix: String,
+        suffix: String = ".log",
+        maxCount: Int,
+        maxTotalBytes: Long = Long.MAX_VALUE,
+        maxAgeMs: Long = Long.MAX_VALUE
+    ) {
+        if (dir == null || !dir.exists() || !dir.isDirectory) return
+        runCatching {
+            val now = System.currentTimeMillis()
+            val matching = dir.listFiles { file ->
+                file.isFile && file.name.startsWith(prefix) && file.name.endsWith(suffix)
+            }?.sortedByDescending { it.lastModified() } ?: return
+            var keptCount = 0
+            var totalBytes = 0L
+            for (file in matching) {
+                val expired = maxAgeMs < Long.MAX_VALUE && (now - file.lastModified() > maxAgeMs)
+                val size = file.length()
+                if (expired || keptCount >= maxCount || totalBytes + size > maxTotalBytes) {
+                    file.delete()
+                } else {
+                    keptCount++
+                    totalBytes += size
+                }
+            }
+        }
+    }
+
+    /**
+     * Caps external crash and logcat logs inside getExternalFilesDir(null).
+     */
+    fun pruneExternalCrashLogs(
+        context: Context,
+        keepPerPrefix: Int = 10,
+        maxTotalBytes: Long = 10L * 1024L * 1024L,
+        maxAgeMs: Long = 7L * 24L * 60L * 60L * 1000L
+    ) {
+        val extDir = context.getExternalFilesDir(null) ?: return
+        pruneMatchingFiles(extDir, "vlc_crash_", ".log", keepPerPrefix, maxTotalBytes, maxAgeMs)
+        pruneMatchingFiles(extDir, "vlc_logcat_", ".log", keepPerPrefix, maxTotalBytes, maxAgeMs)
+        runCatching {
+            val combined = extDir.listFiles { file ->
+                file.isFile && isExternalCrashOrLogcatFile(file.name)
+            }?.sortedByDescending { it.lastModified() } ?: return
+            var total = 0L
+            for (file in combined) {
+                val len = file.length()
+                if (total + len > maxTotalBytes) {
+                    file.delete()
+                } else {
+                    total += len
+                }
+            }
+        }
+    }
+
+    /**
+     * Runs startup storage guardrails on a background IO thread so stale dumps, crash logs,
+     * or runaway cache never exhaust internal storage.
+     */
+    fun runStartupStorageSweep(context: Context) {
+        pruneExternalCrashLogs(context, keepPerPrefix = 10, maxTotalBytes = 10L * 1024L * 1024L)
+        runCatching {
+            val cutoff = System.currentTimeMillis() - 24L * 60L * 60L * 1000L
+            exportsDir(context).listFiles { _, name -> name.endsWith(".hprof") }?.forEach { file ->
+                if (file.lastModified() < cutoff) file.delete()
+            }
+        }
+        runCatching {
+            val cacheLimit = 100L * 1024L * 1024L
+            val cacheBytes = dirSizeBytes(context.cacheDir)
+            if (cacheBytes > cacheLimit) {
+                clearDirectoryContents(context.cacheDir)
+                logEvent(
+                    "SYSTEM",
+                    "Startup cache sweep triggered",
+                    "Cleared cacheDir (${cacheBytes / (1024 * 1024)} MB > 100 MB cap)",
+                    level = Level.WARN,
+                    force = true
+                )
+            }
+        }
+    }
+
+    fun getStorageBreakdown(context: Context): StorageBreakdown {
+        val diagDir = File(context.filesDir, "diagnostics")
+        val diagBytes = dirSizeBytes(diagDir)
+
+        val extDir = context.getExternalFilesDir(null)
+        val extCrashBytes = runCatching {
+            extDir?.listFiles { file ->
+                file.isFile && isExternalCrashOrLogcatFile(file.name)
+            }?.sumOf { it.length() } ?: 0L
+        }.getOrDefault(0L)
+
+        val medialibDir = extDir?.let { File(it, "medialib") }
+        val dbDir = File(context.applicationInfo.dataDir, "databases")
+        val thumbAndDbBytes = dirSizeBytes(medialibDir) + dirSizeBytes(dbDir)
+
+        val cacheBytes = dirSizeBytes(context.cacheDir)
+
+        return StorageBreakdown(
+            diagnosticsAndHeapBytes = diagBytes,
+            externalCrashLogsBytes = extCrashBytes,
+            thumbnailsAndDbBytes = thumbAndDbBytes,
+            appCacheBytes = cacheBytes
+        )
+    }
+
+    private fun deleteExternalCrashLogs(context: Context) {
+        val extDir = context.getExternalFilesDir(null) ?: return
+        extDir.listFiles { file ->
+            file.isFile && isExternalCrashOrLogcatFile(file.name)
+        }?.forEach { it.delete() }
+    }
+
+    private fun isExternalCrashOrLogcatFile(name: String): Boolean =
+        (name.startsWith("vlc_crash_") || name.startsWith("vlc_logcat_")) && name.endsWith(".log")
+
+    private fun dirSizeBytes(dir: File?): Long {
+        if (dir == null || !dir.exists()) return 0L
+        if (dir.isFile) return dir.length()
+        return runCatching {
+            dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+        }.getOrDefault(0L)
+    }
+
+    private fun clearDirectoryContents(dir: File?) {
+        if (dir == null || !dir.exists() || !dir.isDirectory) return
+        dir.listFiles()?.forEach { child ->
+            runCatching { child.deleteRecursively() }
+        }
     }
 
     fun buildCombinedReportText(context: Context): String {

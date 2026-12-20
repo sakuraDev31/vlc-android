@@ -45,6 +45,7 @@ import org.videolan.resources.NotificationIds
 import org.videolan.resources.util.launchForeground
 import org.videolan.resources.util.startForegroundCompat
 import org.videolan.resources.util.stopForegroundCompat
+import org.videolan.tools.AppDiagnostics
 import org.videolan.tools.CloseableUtils
 import org.videolan.tools.Logcat
 import org.videolan.tools.getContextWithLocale
@@ -52,6 +53,7 @@ import org.videolan.vlc.gui.DebugLogActivity
 import org.videolan.vlc.gui.helpers.FeedbackUtil
 import org.videolan.vlc.gui.helpers.NotificationHelper
 import java.io.BufferedWriter
+import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
@@ -200,6 +202,12 @@ class DebugLogService : Service(), Logcat.Callback, Runnable {
     override fun run() {
         val timestamp = DateFormat.format(
                 "yyyyMMdd_kkmmss", System.currentTimeMillis())
+        AppDiagnostics.pruneMatchingFiles(
+            dir = File(AndroidDevices.EXTERNAL_PUBLIC_DIRECTORY),
+            prefix = "vlc_logcat_",
+            suffix = ".log",
+            maxCount = 4
+        )
         val filename = AndroidDevices.EXTERNAL_PUBLIC_DIRECTORY + "/vlc_logcat_" + timestamp + ".log"
         var saved = true
         var fos: FileOutputStream? = null

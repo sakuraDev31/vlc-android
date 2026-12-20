@@ -128,7 +128,13 @@ class Logcat : Runnable {
          */
         @Throws(IOException::class)
         fun writeLogcat(filename: String) {
-            val args = arrayOf("logcat", "-v", "time", "-d")
+            val args = arrayOf(
+                "logcat",
+                "-v", "time",
+                "-d",
+                "--pid=${android.os.Process.myPid()}",
+                "-t", "1500"
+            )
 
             val process = Runtime.getRuntime().exec(args)
 

@@ -58,6 +58,7 @@ import org.videolan.medialibrary.media.MediaLibraryItem
 import org.videolan.medialibrary.media.Storage
 import org.videolan.resources.AndroidDevices
 import org.videolan.resources.util.observeLiveDataUntil
+import org.videolan.tools.AppDiagnostics
 import org.videolan.tools.AppScope
 import org.videolan.tools.CloseableUtils
 import org.videolan.tools.REMOTE_ACCESS_FILE_BROWSER_CONTENT
@@ -277,6 +278,12 @@ fun Route.authenticatedFileRouting(appContext: Context, scope: CoroutineScope, s
 
         //save
         val timestamp = android.text.format.DateFormat.format("yyyyMMdd_kkmmss", System.currentTimeMillis())
+        AppDiagnostics.pruneMatchingFiles(
+            dir = File(AndroidDevices.EXTERNAL_PUBLIC_DIRECTORY),
+            prefix = "vlc_logcat_remote_access_",
+            suffix = ".log",
+            maxCount = 4
+        )
         val filename = File("${AndroidDevices.EXTERNAL_PUBLIC_DIRECTORY}/vlc_logcat_remote_access_${timestamp}.log")
         var saved = true
         var fos: FileOutputStream? = null

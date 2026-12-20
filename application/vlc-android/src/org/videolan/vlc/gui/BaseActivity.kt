@@ -32,6 +32,7 @@ import androidx.window.layout.WindowLayoutInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.videolan.resources.AppContextProvider
+import org.videolan.tools.KEY_APP_ACCENT
 import org.videolan.tools.KeyHelper
 import org.videolan.tools.Settings
 import org.videolan.tools.getContextWithLocale
@@ -52,6 +53,7 @@ abstract class BaseActivity : AppCompatActivity() {
 
     private var startColor: Int = 0
     lateinit var settings: SharedPreferences
+    private var appliedAccent: String = "ember"
     private var lastDisplayedOTPCode = ""
     var windowLayoutInfo: WindowLayoutInfo? = null
     private val displaySettingsViewModel: DisplaySettingsViewModel by viewModels()
@@ -105,6 +107,7 @@ abstract class BaseActivity : AppCompatActivity() {
             WindowInsetsCompat.CONSUMED
         }
         /* Theme must be applied before super.onCreate */
+        appliedAccent = settings.getString(KEY_APP_ACCENT, "ember") ?: "ember"
         applyTheme()
         super.onCreate(savedInstanceState)
         if (UiTools.currentNightMode != resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) {
@@ -151,6 +154,13 @@ abstract class BaseActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         Permissions.emptyCache()
+        val currentAccent = settings.getString(KEY_APP_ACCENT, "ember") ?: "ember"
+        if (currentAccent != appliedAccent) {
+            appliedAccent = currentAccent
+            overridePendingTransition(0, 0)
+            recreate()
+            return
+        }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

@@ -59,6 +59,7 @@ class DiagnosticsActivity : AppCompatActivity() {
 
     private var activeTab = Tab.CRASHES
     private lateinit var telemetryView: TextView
+    private lateinit var storageSummaryView: TextView
     private lateinit var recycler: RecyclerView
     private lateinit var emptyView: TextView
     private lateinit var tabCrashes: TextView
@@ -110,6 +111,7 @@ class DiagnosticsActivity : AppCompatActivity() {
         }
 
         telemetryView = findViewById(R.id.diag_telemetry_summary)
+        storageSummaryView = findViewById(R.id.diag_storage_summary)
         recycler = findViewById(R.id.diag_recycler)
         emptyView = findViewById(R.id.diag_empty)
         tabCrashes = findViewById(R.id.diag_tab_crashes)
@@ -191,9 +193,13 @@ class DiagnosticsActivity : AppCompatActivity() {
         refreshBtn.setOnClickListener { refreshAll() }
 
         clearBtn.setOnClickListener {
-            AppDiagnostics.clearAllLogs(this)
-            refreshAll()
-            Toast.makeText(this, "Diagnostics cleared", Toast.LENGTH_SHORT).show()
+            lifecycleScope.launch(Dispatchers.IO) {
+                AppDiagnostics.clearLogsAndCache(this@DiagnosticsActivity)
+                withContext(Dispatchers.Main) {
+                    refreshAll()
+                    Toast.makeText(this@DiagnosticsActivity, "Logs & cache cleared", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
 
         val switchCapture = findViewById<SwitchCompat>(R.id.diag_switch_capture)
@@ -275,6 +281,22 @@ class DiagnosticsActivity : AppCompatActivity() {
             snap.javaUsedMb, snap.javaMaxMb, snap.nativeAllocatedMb, snap.totalPssMb,
             crashes, snap.retainedDestroyedCount, snap.suspectedLeakCount, snap.activeActivities
         )
+        lifecycleScope.launch(Dispatchers.IO) {
+            val breakdown = AppDiagnostics.getStorageBreakdown(this@DiagnosticsActivity)
+            val mb = 1024.0 * 1024.0
+            val text = String.format(
+                Locale.US,
+                "Storage %.1f MB | Diag & Heap: %.2f MB | Crash Logs: %.2f MB\nThumbs & DB: %.2f MB | App Cache: %.2f MB",
+                breakdown.totalBytes / mb,
+                breakdown.diagnosticsAndHeapBytes / mb,
+                breakdown.externalCrashLogsBytes / mb,
+                breakdown.thumbnailsAndDbBytes / mb,
+                breakdown.appCacheBytes / mb
+            )
+            withContext(Dispatchers.Main) {
+                storageSummaryView.text = text
+            }
+        }
     }
 
     private fun refreshList() {

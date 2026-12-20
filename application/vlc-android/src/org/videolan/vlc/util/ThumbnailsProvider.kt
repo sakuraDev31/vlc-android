@@ -10,6 +10,7 @@ import android.provider.MediaStore
 import android.util.Log
 import androidx.annotation.WorkerThread
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.medialibrary.interfaces.Medialibrary
 import org.videolan.medialibrary.interfaces.Medialibrary.MEDIALIB_FOLDER_NAME
@@ -20,6 +21,7 @@ import org.videolan.medialibrary.interfaces.media.Playlist
 import org.videolan.medialibrary.interfaces.media.VideoGroup
 import org.videolan.medialibrary.media.MediaLibraryItem
 import org.videolan.resources.AppContextProvider
+import org.videolan.tools.AppScope
 import org.videolan.tools.BitmapCache
 import org.videolan.tools.sanitizePath
 import org.videolan.vlc.BuildConfig
@@ -27,6 +29,8 @@ import org.videolan.vlc.gui.helpers.AudioUtil.readCoverBitmap
 import org.videolan.vlc.gui.helpers.BitmapUtil
 import org.videolan.vlc.gui.helpers.UiTools
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.min
 
 object ThumbnailsProvider {
@@ -37,6 +41,11 @@ object ThumbnailsProvider {
     private var appDir: File? = null
     private var cacheDir: String? = null
     private const val MAX_IMAGES = 4
+    private const val THUMB_CACHE_MAX_BYTES = 150L * 1024L * 1024L
+    private const val THUMB_CACHE_TARGET_BYTES = 110L * 1024L * 1024L
+    private const val THUMB_PRUNE_INTERVAL_MS = 60_000L
+    private val lastThumbPruneMs = AtomicLong(0L)
+    private val isPruningThumbs = AtomicBoolean(false)
     private val lock = Any()
 
     @WorkerThread
@@ -102,12 +111,42 @@ object ThumbnailsProvider {
                 if (media.id > 0) {
                     BitmapUtil.saveOnDisk(bitmap!!, thumbPath)
                     media.artworkURL = thumbPath
+                    maybeEvictDiskThumbnails()
                 }
             }
         } else if (media.id != 0L) {
             media.requestThumbnail(width, 0.4f)
         }
         return bitmap
+    }
+
+    private fun maybeEvictDiskThumbnails() {
+        val now = System.currentTimeMillis()
+        if (now - lastThumbPruneMs.get() < THUMB_PRUNE_INTERVAL_MS) return
+        if (!isPruningThumbs.compareAndSet(false, true)) return
+        AppScope.launch(Dispatchers.IO) {
+            try {
+                lastThumbPruneMs.set(System.currentTimeMillis())
+                val dir = cacheDir?.let { File(it) } ?: return@launch
+                if (!dir.exists() || !dir.isDirectory) return@launch
+                val files = dir.listFiles { file ->
+                    file.isFile && file.name.endsWith(".jpg", ignoreCase = true)
+                } ?: return@launch
+                var totalBytes = 0L
+                for (file in files) totalBytes += file.length()
+                if (totalBytes <= THUMB_CACHE_MAX_BYTES) return@launch
+                val oldestFirst = files.sortedBy { it.lastModified() }
+                for (file in oldestFirst) {
+                    if (totalBytes <= THUMB_CACHE_TARGET_BYTES) break
+                    val len = file.length()
+                    if (file.delete()) totalBytes -= len
+                }
+            } catch (t: Throwable) {
+                if (BuildConfig.DEBUG) Log.w(TAG, "Thumbnail eviction skipped: ${t.message}")
+            } finally {
+                isPruningThumbs.set(false)
+            }
+        }
     }
 
     suspend fun getPlaylistOrGenreImage(key: String, mediaList: List<MediaWrapper>, width: Int, iconAddition: Bitmap? = null): Bitmap? {

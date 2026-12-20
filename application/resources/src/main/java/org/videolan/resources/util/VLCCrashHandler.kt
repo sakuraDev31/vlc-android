@@ -85,8 +85,15 @@ class VLCCrashHandler : UncaughtExceptionHandler {
 
             // Save the log on SD card if available
             if (Environment.getExternalStorageState() == Environment.MEDIA_MOUNTED) {
-                writeLog(stacktrace, AppContextProvider.appContext.getExternalFilesDir(null)!!.absolutePath + "/vlc_crash")
-                writeLogcat(AppContextProvider.appContext.getExternalFilesDir(null)!!.absolutePath + "/vlc_logcat")
+                AppContextProvider.appContext.getExternalFilesDir(null)?.let { extDir ->
+                    AppDiagnostics.pruneExternalCrashLogs(
+                        AppContextProvider.appContext,
+                        keepPerPrefix = 9,
+                        maxTotalBytes = 9L * 1024L * 1024L
+                    )
+                    writeLog(stacktrace, extDir.absolutePath + "/vlc_crash")
+                    writeLogcat(extDir.absolutePath + "/vlc_logcat")
+                }
             }
             return ex
         }
@@ -139,12 +146,19 @@ class VLCCrashHandler : UncaughtExceptionHandler {
         private fun writeLogcat(name: String) {
             val timestamp = DateFormat.format("yyyyMMdd_kkmmss", System.currentTimeMillis())
             val filename = name + "_" + timestamp + ".log"
+            val writer = Thread {
+                try {
+                    Logcat.writeLogcat(filename)
+                } catch (e: IOException) {
+                    Log.e(TAG, "Cannot write logcat to disk")
+                }
+            }.apply { isDaemon = true }
+            writer.start()
             try {
-                Logcat.writeLogcat(filename)
-            } catch (e: IOException) {
-                Log.e(TAG, "Cannot write logcat to disk")
+                writer.join(1500L)
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
             }
-
         }
     }
 }

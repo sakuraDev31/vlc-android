@@ -168,8 +168,8 @@ class PreferencesUi : BasePreferenceFragment(), SharedPreferences.OnSharedPrefer
                 UiTools.restartDialog(requireActivity())
             }
             KEY_APP_ACCENT -> {
-                (activity as? PreferencesActivity)?.setRestart()
-                requireActivity().recreate()
+                activity?.overridePendingTransition(0, 0)
+                activity?.recreate()
             }
             LIST_TITLE_ELLIPSIZE -> {
                 Settings.listTitleEllipsize = sharedPreferences.getString(LIST_TITLE_ELLIPSIZE, "0")?.toInt() ?: 0

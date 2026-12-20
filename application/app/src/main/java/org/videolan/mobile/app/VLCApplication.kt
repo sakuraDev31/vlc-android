@@ -26,8 +26,11 @@ import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.multidex.MultiDexApplication
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.videolan.libvlc.Dialog
 import org.videolan.tools.AppDiagnostics
+import org.videolan.tools.AppScope
 import org.videolan.tools.BitmapCache
 import org.videolan.vlc.ArtworkProvider
 import org.videolan.vlc.util.DialogDelegate
@@ -44,6 +47,9 @@ class VLCApplication : MultiDexApplication(), Dialog.Callbacks by DialogDelegate
     @TargetApi(Build.VERSION_CODES.O)
     override fun onCreate() {
         AppDiagnostics.install(this)
+        AppScope.launch(Dispatchers.IO) {
+            AppDiagnostics.runStartupStorageSweep(this@VLCApplication)
+        }
         setupApplication()
         super.onCreate()
     }
